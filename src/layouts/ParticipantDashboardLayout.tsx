@@ -86,7 +86,7 @@ export default function ParticipantDashboardLayout() {
         {/* Logo */}
         <div className="flex items-center gap-2 px-6 py-5 border-b border-gray-200">
           <LogoMark />
-          <span className="text-lg font-semibold">joinStudy</span>
+          <span className="font-display text-[22px] font-bold tracking-[-0.045em]">joinStudy</span>
         </div>
 
         {/* Navigation */}
@@ -133,7 +133,7 @@ export default function ParticipantDashboardLayout() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200">
-              <span className="text-lg font-semibold">joinStudy</span>
+              <span className="font-display text-[22px] font-bold tracking-[-0.045em]">joinStudy</span>
               <button type="button" onClick={() => setSidebarOpen(false)} aria-label="Close menu" className="p-2 -mr-2">
                 <X className="w-5 h-5 text-gray-600" aria-hidden="true" />
               </button>

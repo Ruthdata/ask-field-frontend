@@ -39,7 +39,7 @@ export default function StartPage() {
         <section className="role-card earn" aria-labelledby="role-p">
           <span className="role-label">Participants</span>
           <h2 id="role-p">I want to take part and earn</h2>
-          <p>Answer studies from researchers around the world and get paid to your bank, mobile money or airtime.</p>
+          <p>Answer studies from researchers around the world and get paid to your bank or mobile money.</p>
           <div className="role-actions">
             <Link className="btn btn-ink" to={ROUTES.participantSignup}>Start earning</Link>
             <Link className="btn btn-line" to="/sign-in?intent=participant">I have an account</Link>

@@ -15,12 +15,11 @@ export interface ParticipantSettings {
   signupPlatform: "email" | "google";
   name: string;
   nameLocked: boolean;
-  phone: { last2: string; channel: "whatsapp" | "sms" } | null;
   country: string | null;
   emailPrefs: ParticipantEmailPrefs;
 }
 export interface Tokens { accessToken: string; refreshToken: string }
-export interface CloseCheck { canClose: boolean; reasons: string[]; currency: string; ready: number; waiting: number; canCashOut: boolean; minPayout: number }
+export interface CloseCheck { canClose: boolean; reasons: string[]; currency: string; ready: number; waiting: number; canCashOut: boolean; minPayout: number; automatic?: boolean }
 export type HelpTopic = "account" | "money" | "verification" | "study" | "other";
 export type ReportReason = "asks-details" | "asks-money" | "harmful" | "not-as-described" | "broken-link" | "other";
 export interface ReportForm { surveyId: string; title: string; reasons: { value: ReportReason; label: string }[]; already: { reference: string; reason: ReportReason; at: string } | null }
@@ -39,13 +38,6 @@ export const participantAccountApi = apiSlice.injectEndpoints({
     changeParticipantPassword: b.mutation<ApiSuccess<Tokens>, { current?: string; next: string }>({
       // No automatic refetch: the page stores this device's new tokens first, then refreshes (see keepThisDevice).
       query: (body) => ({ url: `${ME}/settings/password`, method: "POST", body }),
-    }),
-    sendPhoneChange: b.mutation<ApiSuccess<{ sentTo: string; channel: string; retryAfter: number }>, { phone: string; channel: "whatsapp" | "sms" }>({
-      query: (body) => ({ url: `${ME}/settings/phone/send`, method: "POST", body }),
-    }),
-    verifyPhoneChange: b.mutation<ApiSuccess<ParticipantSettings>, { code: string }>({
-      query: (body) => ({ url: `${ME}/settings/phone/verify`, method: "POST", body }),
-      invalidatesTags: ["ParticipantAccount", "Verification"],
     }),
     setParticipantEmailPrefs: b.mutation<ApiSuccess<ParticipantSettings>, Partial<ParticipantEmailPrefs>>({
       query: (body) => ({ url: `${ME}/settings/email-prefs`, method: "PUT", body }),
@@ -70,8 +62,6 @@ export const {
   useCancelParticipantEmailMutation,
   useConfirmNewParticipantEmailMutation,
   useChangeParticipantPasswordMutation,
-  useSendPhoneChangeMutation,
-  useVerifyPhoneChangeMutation,
   useSetParticipantEmailPrefsMutation,
   useSignOutOthersMutation,
   useGetParticipantCloseCheckQuery,

@@ -26,7 +26,7 @@ export default function ParticipantWelcome() {
         </li>
         <li>
           <span className="n" aria-hidden="true">4</span>
-          <span style={{ display: "grid", gap: 3 }}><b>Get verified, once</b><span style={{ fontSize: 14, color: "var(--ink-2)" }}>When a study you qualify for opens: a WhatsApp code and a quick selfie. Free for you.</span></span>
+          <span style={{ display: "grid", gap: 3 }}><b>Get verified, once</b><span style={{ fontSize: 14, color: "var(--ink-2)" }}>When a study you qualify for opens: type your NIN (outside Nigeria, an ID and a quick selfie). Free for you.</span></span>
         </li>
       </ol>
       <p className="lede" style={{ fontSize: 15 }}>Every person on joinStudy is verified once, so researchers trust the answers they get here. That's why studies keep coming.</p>

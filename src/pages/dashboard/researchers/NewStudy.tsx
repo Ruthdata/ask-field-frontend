@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useGetHomeQuery, useStartStudyMutation, type StudyMethod } from "@/redux/api/homeApi";
-import { methodById, studyLink } from "@/lib/study";
+import { AI_METHOD, methodById, studyLink } from "@/lib/study";
+import { useAiEvaluationAllowed } from "@/hooks/useAiEvaluation";
 import { readProblem } from "@/lib/session";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import MethodPicker from "@/components/researcher/MethodPicker";
@@ -15,7 +16,10 @@ export default function NewStudy() {
   const [method, setMethod] = useState<StudyMethod | null>(methodById(params.get("method") ?? "")?.id ?? null);
   const [name, setName] = useState("");
   const [start, { isLoading, error }] = useStartStudyMutation();
-  const chosen: StudyMethod = method ?? methodById(fromSetup)?.id ?? "survey";
+  const aiAllowed = useAiEvaluationAllowed();
+  // AI evaluation is managed: without access it's never preselected (the picker shows "request a pilot" instead).
+  const usable = (m?: StudyMethod | null) => (m && (aiAllowed || m !== AI_METHOD) ? m : null);
+  const chosen: StudyMethod = usable(method) ?? usable(methodById(fromSetup)?.id) ?? "survey";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

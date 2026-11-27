@@ -242,12 +242,15 @@ function Money({ h }: { h: ParticipantHome }) {
           <b style={DISPLAY} className="text-[24px]">{formatMoney(m.waiting, m.currency)}</b>
         </div>
         <div className="flex flex-col gap-1 rounded-[14px] bg-[#f6f5fa] p-3">
-          <span className="text-[13px] text-[#646080]">Ready to cash out</span>
+          <span className="text-[13px] text-[#646080]">{m.automatic ? "Ready for Friday's payout" : "Ready to cash out"}</span>
           <b style={DISPLAY} className="text-[24px]">{formatMoney(m.ready, m.currency)}</b>
         </div>
       </div>
       <span className="text-[13.5px] text-[#646080]">
-        {m.currency === "USD" ? "Paid in US dollars. " : ""}You cash out in your own currency from {formatMoney(m.minPayout, m.currency)}.
+        {m.currency === "USD" ? "Paid in US dollars. " : ""}
+        {m.automatic
+          ? `Sent to your bank automatically every Friday, 8 pm UTC, from ${formatMoney(m.minPayout, m.currency)}.`
+          : `You cash out in your own currency from ${formatMoney(m.minPayout, m.currency)}.`}
       </span>
     </section>
   );

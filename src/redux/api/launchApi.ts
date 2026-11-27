@@ -27,7 +27,7 @@ export interface LaunchView extends PlanView {
   paidIn: number;
   due: number;
   credit: number;
-  payments: { cards: "stripe" | "test" | "unavailable"; publishableKey: string | null; invoices: boolean; /** joinStudy checks a paid study before it can be published (REVIEW_BEFORE_PUBLISH). */ reviewBeforePublish?: boolean };
+  payments: { cards: "flutterwave" | "stripe" | "test" | "unavailable"; publishableKey: string | null; invoices: boolean; /** joinStudy checks a paid study before it can be published (REVIEW_BEFORE_PUBLISH). */ reviewBeforePublish?: boolean };
   /** Ticked at checkout: go live as soon as the payment arrives. */
   publishWhenPaid?: boolean;
   readyAt?: string | null;
@@ -36,7 +36,8 @@ export interface LaunchView extends PlanView {
 }
 export interface Receipt { name: string; organization: string; email: string; cc: string; reference: string; country: string }
 export type PayResult =
-  | { fundingId: string; status: "pending"; method: "card"; provider: "stripe" | "test"; clientSecret: string; publishableKey: string | null; amount: number; currency: string }
+  /** flutterwave: send the browser to checkoutUrl (Flutterwave's hosted card page); it comes back to our page. */
+  | { fundingId: string; status: "pending"; method: "card"; provider: "flutterwave" | "stripe" | "test"; checkoutUrl: string | null; clientSecret: string | null; publishableKey: string | null; amount: number; currency: string }
   | { fundingId: string; status: "pending"; method: "invoice"; number: string; reference: string; amount: number; currency: string }
   | { fundingId: string | null; status: "paid" | "checking" | "ready" | "live"; method: "credit" | null };
 
@@ -53,6 +54,11 @@ export const launchApi = apiSlice.injectEndpoints({
     }),
     confirmTestPayment: b.mutation<ApiSuccess<{ status: string }>, { fundingId: string; id: string }>({
       query: ({ fundingId }) => ({ url: `/billing/test-confirm/${fundingId}`, method: "POST" }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: "Surveys", id }, "Researchers", "Wallet"],
+    }),
+    /** Back from Flutterwave's checkout: the server asks Flutterwave how the payment went (never trusts the URL). */
+    checkCardPayment: b.mutation<ApiSuccess<{ status: "pending" | "paid" | "cancelled" | "refunded" }>, { fundingId: string; id: string }>({
+      query: ({ fundingId }) => ({ url: `/billing/fundings/${fundingId}/check`, method: "POST" }),
       invalidatesTags: (_r, _e, { id }) => [{ type: "Surveys", id }, "Researchers", "Wallet"],
     }),
     resubmitStudy: b.mutation<ApiSuccess<unknown>, string>({
@@ -74,7 +80,7 @@ export const launchApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetLaunchQuery, usePayForStudyMutation, useConfirmTestPaymentMutation, useResubmitStudyMutation, useCancelInvoiceMutation, usePublishStudyMutation, useRefundStudyMutation } = launchApi;
+export const { useGetLaunchQuery, usePayForStudyMutation, useConfirmTestPaymentMutation, useResubmitStudyMutation, useCancelInvoiceMutation, usePublishStudyMutation, useRefundStudyMutation, useCheckCardPaymentMutation } = launchApi;
 
 /** Opens a receipt or invoice in a new tab (it needs the sign-in token, so it's fetched, not linked). */
 export async function openFundingDocument(fundingId: string) {

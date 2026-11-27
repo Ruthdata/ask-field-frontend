@@ -2,6 +2,18 @@ import { getUserType, isAuthenticated } from "@/utils/auth";
 
 export const SUPPORT_EMAIL = "hello@joinstudy.io";
 
+/**
+ * joinStudy's social accounts: shown in the site footer and listed for search engines (seo.ts, sameAs).
+ * Change a link here and it changes everywhere. Facebook: swap in the page's own address once its username is set.
+ */
+export const SOCIAL = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/company/https-www.joinstudy.io-/" },
+  { name: "Instagram", url: "https://www.instagram.com/joinstudy.io" },
+  { name: "X", url: "https://x.com/JoinStudy1" },
+  { name: "TikTok", url: "https://www.tiktok.com/@joinstudy.io" },
+  { name: "Facebook", url: "https://www.facebook.com/share/19ugiUHpXy/" },
+] as const;
+
 export const ROUTES = {
   researcherSignup: "/auth/sign-up/researcher",
   participantSignup: "/participate",

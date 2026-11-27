@@ -52,8 +52,8 @@ export default function DeleteDraftDialog({ id, title, onClose, onDeleted }: { i
 
 const DD: Record<string, React.CSSProperties> = {
   scrim: { position: "fixed", inset: 0, zIndex: 90, background: "rgba(18,14,34,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 },
-  box: { width: "min(460px, 100%)", boxSizing: "border-box", background: "#fff", color: "#120e22", borderRadius: 24, padding: "clamp(20px, 5vw, 30px)", display: "grid", gap: 14, boxShadow: "0 24px 80px rgba(18,14,34,.3)", fontFamily: "Geist, system-ui, sans-serif" },
-  h: { margin: 0, fontFamily: "'Bricolage Grotesque', Geist, sans-serif", fontSize: 26, fontWeight: 700, letterSpacing: "-.04em", lineHeight: 1.1 },
+  box: { width: "min(460px, 100%)", boxSizing: "border-box", background: "#fff", color: "#120e22", borderRadius: 24, padding: "clamp(20px, 5vw, 30px)", display: "grid", gap: 14, boxShadow: "0 24px 80px rgba(18,14,34,.3)", fontFamily: "var(--js-body)" },
+  h: { margin: 0, fontFamily: "var(--js-display)", fontSize: 26, fontWeight: 700, letterSpacing: "-.04em", lineHeight: 1.1 },
   p: { margin: 0, fontSize: 15.5, lineHeight: 1.55, color: "#4b4664" },
   row: { display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 },
   btn: { flex: "1 1 150px", height: 50, borderRadius: 999, border: 0, font: "inherit", fontSize: 15.5, fontWeight: 600, cursor: "pointer" },

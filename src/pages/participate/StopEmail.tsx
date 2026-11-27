@@ -20,7 +20,7 @@ export default function StopEmails() {
   return (
     <main className="flex min-h-screen items-start justify-center bg-[#f6f5fa] px-4 py-16 text-[#120e22]">
       <div className="flex w-full max-w-md flex-col gap-4 rounded-3xl bg-white p-6">
-        <span className="flex items-center gap-2 text-[19px] font-bold"><span className="flex h-6 w-6 flex-none [&_svg]:h-6 [&_svg]:w-6"><LogoMark /></span>joinStudy</span>
+        <span className="flex items-center gap-2 font-display text-[21px] font-bold tracking-[-0.045em]"><span className="flex h-6 w-6 flex-none [&_svg]:h-6 [&_svg]:w-6"><LogoMark /></span>joinStudy</span>
         {isLoading && <p className="m-0" role="status">Turning off study emails…</p>}
         {isSuccess && (
           <>

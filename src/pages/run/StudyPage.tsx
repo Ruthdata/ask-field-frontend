@@ -11,6 +11,7 @@ import StudyFinish from "./StudyFinish";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { ago, shortDate, STATUS_WORDS } from "./format";
 import "@/styles/run.css";
+import { useCheckoutReturn } from "@/components/payments/checkout";
 
 /** Stage 6: one live (or closed) study. Overview, the people taking part (or bookings), and messages. */
 type Tab = "overview" | "people" | "messages" | "review";
@@ -37,6 +38,11 @@ export default function StudyPage() {
   const navigate = useNavigate();
   const ws = useWorkspace(); // Stage 9: viewers only look; researchers can't pay
   const live = data?.data;
+  // Back from Flutterwave's card page after adding places: confirm the payment, then show the new places.
+  const back = useCheckoutReturn(id);
+  useEffect(() => {
+    if (back.outcome) refetch();
+  }, [back.outcome]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) return <div className="ja-page"><div className="ja-skeleton" style={{ height: 420 }} aria-busy="true" /></div>;
   if (isError || !live) {
@@ -117,6 +123,7 @@ export default function StudyPage() {
       )}
 
       {problem && <div className="ja-error" role="alert">{problem}</div>}
+      {back.outcome && back.outcome !== "paid" && <div className="ja-error" role="status">The card payment for the extra places didn't go through, and nothing was charged. Try again from Add places.</div>}
       {tab === "overview" && !isLive && <StudyFinish id={id} onReview={() => go(booking ? "people" : "review")} />}
       {tab === "overview" && isLive && <Overview live={live} onMessage={() => go("messages")} onReview={() => go(booking ? "people" : "review")} />}
       {tab === "people" && (booking ? <StudyBookings live={live} onAddTimes={() => setChange(live.method === "interview" ? "times" : "places")} onMessage={(p) => go("messages", { p })} /> : <Participants live={live} onMessage={(p) => go("messages", { p })} />)}

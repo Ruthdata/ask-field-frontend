@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useGetHomeQuery, useStartStudyMutation, type StudyMethod } from "@/redux/api/homeApi";
 import { useGetPricingQuery, VERIFIABLE } from "@/redux/api/setupApi";
-import { estimateCost, fairPay, formatMoney, METHODS, methodById, percent, rateDefaults, studyLink } from "@/lib/study";
+import { estimateCost, fairPay, formatMoney, methodById, methodsFor, percent, rateDefaults, studyLink } from "@/lib/study";
+import { useAiEvaluationAllowed } from "@/hooks/useAiEvaluation";
 import { readProblem } from "@/lib/session";
 import Stepper from "@/components/researcher/Stepper";
 
@@ -17,6 +18,7 @@ export default function CostEstimate() {
   const d = rateDefaults(currency, pricing?.recommendedHourlyPay);
 
   const [method, setMethod] = useState<StudyMethod>("survey");
+  const aiAllowed = useAiEvaluationAllowed();
   const [people, setPeople] = useState(100);
   const [groups, setGroups] = useState(3);
   const [perGroup, setPerGroup] = useState(6);
@@ -55,7 +57,7 @@ export default function CostEstimate() {
       </div>
 
       <div role="group" aria-label="Method" className="ja-chips">
-        {METHODS.map((x) => (
+        {methodsFor(aiAllowed).map((x) => (
           <button key={x.id} type="button" className="ja-chip" aria-pressed={x.id === method} onClick={() => pick(x.id)}>{x.label}</button>
         ))}
       </div>

@@ -55,8 +55,8 @@ function Main({ c, onClose }: { c: CloseCheck; onClose: () => void }) {
         <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[14.5px] leading-normal text-[#4b4664]">
           <li>Your account and “About you” answers</li>
           <li>The studies you took, decisions and messages</li>
-          <li>Your balance, cash-outs, and the last digits of your payout account</li>
-          <li>That you're verified, not your selfie or phone number (our partners keep those)</li>
+          <li>Your balance, payouts, and the last digits of your payout account</li>
+          <li>That you're verified and the last 2 digits of your NIN or ID, not the ID, NIN record or selfie (our partner keeps those)</li>
         </ul>
         <Problem text={problem} />
         <button type="button" onClick={download} disabled={busy} className={BTN_LINE}>{busy ? "Making your file…" : "Download a copy (JSON)"}</button>
@@ -67,13 +67,13 @@ function Main({ c, onClose }: { c: CloseCheck; onClose: () => void }) {
         {!c.canClose ? (
           <span className="text-[14.5px] leading-normal text-[#4b4664]">You can't close it yet: {c.reasons.join("; ")}.</span>
         ) : cashOutFirst ? (
-          <span className="text-[14.5px] leading-normal text-[#4b4664]">You have {formatMoney(c.ready, c.currency)} ready. Cash it out first: closing gives it up.</span>
+          <span className="text-[14.5px] leading-normal text-[#4b4664]">You have {formatMoney(c.ready, c.currency)} ready. {c.automatic ? "It goes to your bank in Friday's payout; close after that, or you give it up." : "Cash it out first: closing gives it up."}</span>
         ) : (
-          <span className="text-[14.5px] leading-normal text-[#4b4664]">Deletes your details. Anything waiting for approval is given up; cash out what's ready first.</span>
+          <span className="text-[14.5px] leading-normal text-[#4b4664]">Deletes your details. Anything waiting for approval is given up; wait for Friday's payout to send what's ready first.</span>
         )}
         {cashOutFirst ? (
           <>
-            <Link to="/dashboard/participant/earnings/cash-out" className={BTN_LINE}>Cash out first</Link>
+            <Link to={c.automatic ? "/dashboard/participant/earnings" : "/dashboard/participant/earnings/cash-out"} className={BTN_LINE}>{c.automatic ? "See your money" : "Cash out first"}</Link>
             <button type="button" onClick={onClose} className="self-center py-1.5 text-[14px] text-[#9a3412] underline">Close and give it up</button>
           </>
         ) : (

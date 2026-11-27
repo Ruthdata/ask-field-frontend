@@ -8,7 +8,7 @@ const env = import.meta.env;
  * The project ID used to be read from VITE_GOOGLD_PROJECT_ID (a typo). The correct name is
  * VITE_GOOGLE_PROJECT_ID; the old name still works so existing deployments don't break.
  */
-const projectId = env.VITE_GOOGLE_PROJECT_ID || env.VITE_GOOGLD_PROJECT_ID;
+const projectId = env.VITE_GOOGLE_PROJECT_ID;
 
 const firebaseConfig = {
   apiKey: env.VITE_GOOGLE_API_KEY,

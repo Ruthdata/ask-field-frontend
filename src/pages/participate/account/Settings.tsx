@@ -8,10 +8,8 @@ import {
   useChangeParticipantPasswordMutation,
   useGetParticipantSettingsQuery,
   useRequestParticipantEmailMutation,
-  useSendPhoneChangeMutation,
   useSetParticipantEmailPrefsMutation,
   useSignOutOthersMutation,
-  useVerifyPhoneChangeMutation,
   type ParticipantEmailPrefs,
   type ParticipantSettings,
 } from "@/redux/api/participantAccountApi";
@@ -19,9 +17,8 @@ import { DISPLAY } from "../studies/studyText";
 import { BTN_DARK, Done, Field, INPUT, Problem, Section, Toggle } from "./ui";
 
 /** Participant canvas 7.1: Settings. */
-type Open = "email" | "password" | "phone" | null;
+type Open = "email" | "password" | null;
 
-const PHONE_HINT: Record<string, string> = { Nigeria: "0803 123 4567", Ghana: "024 123 4567", Kenya: "0712 345 678" };
 const ago = (iso: string | null) => {
   if (!iso) return "Not changed since you joined";
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
@@ -69,21 +66,13 @@ function Body({ s }: { s: ParticipantSettings }) {
         {open === "email" && <EmailForm s={s} onDone={() => setOpen(null)} />}
         <Row k="Password" v={s.hasPassword ? ago(s.passwordChangedAt) : "You sign in with Google"} cta={s.hasPassword ? "Change" : "Set one"} open={open === "password"} onClick={() => toggle("password")} />
         {open === "password" && <PasswordForm s={s} onDone={() => setOpen(null)} />}
-        <Row
-          k="WhatsApp number"
-          v={s.phone ? `•••• •••• ••${s.phone.last2} · confirmed` : "Added when you get verified"}
-          cta={s.phone ? "Change" : undefined}
-          open={open === "phone"}
-          onClick={() => toggle("phone")}
-        />
-        {open === "phone" && <PhoneForm s={s} onDone={() => setOpen(null)} />}
       </Section>
 
       <Section id="h-name" title="Name">
         <span className="text-[15px]">{s.name}</span>
         <span className="text-[13.5px] leading-snug text-[#646080]">
           {s.nameLocked ? (
-            <>Your name is checked against your selfie and your payout account, so it can't be changed here. Spelling wrong? <Link to="/dashboard/participant/help?topic=account" className="font-semibold text-[#120e22]">Ask us</Link>.</>
+            <>Your name is checked against your ID and your payout account, so it can't be changed here. Spelling wrong? <Link to="/dashboard/participant/help?topic=account" className="font-semibold text-[#120e22]">Ask us</Link>.</>
           ) : (
             <>Use your name as it is on your bank or mobile money account: payouts only go to an account in your name. To fix it, <Link to="/dashboard/participant/help?topic=account" className="font-semibold text-[#120e22]">ask us</Link>.</>
           )}
@@ -179,56 +168,6 @@ function PasswordForm({ s, onDone }: { s: ParticipantSettings; onDone: () => voi
   );
 }
 
-function PhoneForm({ s, onDone }: { s: ParticipantSettings; onDone: () => void }) {
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [sentTo, setSentTo] = useState("");
-  const [problem, setProblem] = useState("");
-  const [send, sending] = useSendPhoneChangeMutation();
-  const [verify, verifying] = useVerifyPhoneChangeMutation();
-  const sendCode = async (e: FormEvent) => {
-    e.preventDefault();
-    setProblem("");
-    if (phone.replace(/\D/g, "").length < 6) return setProblem("Enter your new number.");
-    try {
-      setSentTo((await send({ phone, channel: "whatsapp" }).unwrap()).data.sentTo);
-    } catch (err) {
-      setProblem(readProblem(err).message);
-    }
-  };
-  const confirm = async (e: FormEvent) => {
-    e.preventDefault();
-    setProblem("");
-    if (!/^\d{6}$/.test(code.trim())) return setProblem("Enter the 6-digit code.");
-    try {
-      await verify({ code: code.trim() }).unwrap();
-      onDone();
-    } catch (err) {
-      setProblem(readProblem(err).message);
-    }
-  };
-  if (sentTo) {
-    return (
-      <FormCard title="Enter the code" onSubmit={confirm}>
-        <span className="text-[14px] text-[#4b4664]">We sent a 6-digit code on WhatsApp to {sentTo}.</span>
-        <Field id="st-code" label="Code"><input id="st-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className={`${INPUT} font-mono tracking-[0.3em]`} /></Field>
-        <Problem text={problem} />
-        <button type="submit" disabled={verifying.isLoading} className={BTN_DARK}>{verifying.isLoading ? "Checking…" : "Change my number"}</button>
-        <button type="button" onClick={() => { setSentTo(""); setCode(""); }} className="self-start py-1 text-[14px] font-semibold underline">Use a different number</button>
-      </FormCard>
-    );
-  }
-  return (
-    <FormCard title="Change your WhatsApp number" onSubmit={sendCode}>
-      <Field id="st-phone" label={`New number${s.country ? ` in ${s.country}` : ""}`} hint="Each number can be on one joinStudy account only.">
-        <input id="st-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={PHONE_HINT[s.country || ""] ?? ""} value={phone} onChange={(e) => setPhone(e.target.value)} className={INPUT} />
-      </Field>
-      <Problem text={problem} />
-      <button type="submit" disabled={sending.isLoading} className={BTN_DARK}>{sending.isLoading ? "Sending…" : "Send a code on WhatsApp"}</button>
-    </FormCard>
-  );
-}
-
 function EmailPrefs({ prefs }: { prefs: ParticipantEmailPrefs }) {
   const [save, { isLoading }] = useSetParticipantEmailPrefsMutation();
   const [problem, setProblem] = useState("");
@@ -244,7 +183,7 @@ function EmailPrefs({ prefs }: { prefs: ParticipantEmailPrefs }) {
     <Section id="h-emails" title="Emails">
       <Toggle id="ep-studies" label="A study fits you" note="At most once a day" on={prefs.studies} onChange={(v) => set("studies", v)} disabled={isLoading} />
       <div className="flex items-center justify-between gap-3">
-        <span className="flex flex-col gap-0.5"><b className="text-[15px] font-medium">Decisions and payments</b><span className="text-[13px] text-[#646080]">Approved, not approved, cash-outs</span></span>
+        <span className="flex flex-col gap-0.5"><b className="text-[15px] font-medium">Decisions and payments</b><span className="text-[13px] text-[#646080]">Approved, not approved, payouts</span></span>
         <span className="flex-none text-[13px] text-[#646080]">Always on</span>
       </div>
       <Toggle id="ep-messages" label="Messages from researchers" note="When a researcher writes to you" on={prefs.messages} onChange={(v) => set("messages", v)} disabled={isLoading} />

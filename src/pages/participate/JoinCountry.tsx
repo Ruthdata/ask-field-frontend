@@ -9,9 +9,9 @@ import InvitedBanner from "@/components/referral/InvitedBanner";
 
 /** Participant canvas 1.1: where you live comes first, so nobody makes an account we can't pay out to. */
 const NOTES: Record<string, string> = {
-  Nigeria: "Paid to your bank account or as airtime",
-  Ghana: "Paid by mobile money, bank or airtime",
-  Kenya: "Paid by M-Pesa, bank or airtime",
+  Nigeria: "Paid to your bank account (OPay, PalmPay and Moniepoint too)",
+  Ghana: "Paid by mobile money or bank",
+  Kenya: "Paid by M-Pesa or bank",
 };
 const ELSEWHERE = "Somewhere else";
 const WAITLIST_COUNTRIES = ["South Africa", "Uganda", "Tanzania", "Rwanda", "Cameroon", "Zambia", "Ethiopia", "Côte d'Ivoire", "Senegal", "Another country"];

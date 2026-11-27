@@ -10,6 +10,7 @@ import {
   type LiveView,
 } from "@/redux/api/runApi";
 import { StripeCard } from "@/components/payments/StripeCard";
+import { goToCheckout } from "@/components/payments/checkout";
 import { formatMoney } from "@/lib/study";
 import { readProblem } from "@/lib/session";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -127,7 +128,7 @@ function AddPlaces({ live, onClose }: { live: LiveView; onClose: () => void }) {
   const cost = Math.round(count * live.perPerson * (1 + feeRate) * 100) / 100;
   const credit = useCredit ? Math.min(lv?.credit ?? 0, cost) : 0;
   const cardsOff = lv?.payments.cards === "unavailable";
-  // Cards off (Stripe not set up): start on invoice, so the Pay button works straight away.
+  // Cards off (Flutterwave not set up): start on invoice, so the Pay button works straight away.
   const method = cardsOff && picked === "card" ? "invoice" : picked;
 
   const pay = async () => {
@@ -136,6 +137,7 @@ function AddPlaces({ live, onClose }: { live: LiveView; onClose: () => void }) {
       const body = focus ? { session: session ? new Date(session).toISOString() : "" } : { extra };
       const res = (await addPlaces({ id, ...body, method, useCredit }).unwrap()).data;
       if (res.status === "paid") onClose();
+      else if (res.method === "card" && res.status === "pending" && res.provider === "flutterwave" && res.checkoutUrl) goToCheckout(res.checkoutUrl);
       else setResult(res);
     } catch (err) {
       setProblem(readProblem(err).message);
@@ -154,7 +156,7 @@ function AddPlaces({ live, onClose }: { live: LiveView; onClose: () => void }) {
   if (result && result.status === "pending" && result.method === "card") {
     return (
       <Dialog title={`Pay ${formatMoney(result.amount, result.currency)}`} onClose={onClose}>
-        {result.provider === "stripe" && result.publishableKey ? (
+        {result.provider === "stripe" && result.publishableKey && result.clientSecret ? (
           <StripeCard publishableKey={result.publishableKey} clientSecret={result.clientSecret} amountLabel={formatMoney(result.amount, result.currency)} returnUrl={`${window.location.origin}/dashboard/researcher/studies/${id}?paid=1`} />
         ) : (
           <>

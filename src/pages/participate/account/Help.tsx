@@ -15,9 +15,10 @@ const GROUPS: { title: string; items: QA[] }[] = [
   {
     title: "Getting paid",
     items: [
-      qa("When do I get paid for a study?", "When you finish, the researcher checks your work. Once they approve it, the money is ready to cash out. If they don't decide within 7 days, it's approved automatically. You can cash out from $5.", <>When you finish, the researcher checks your work. Once they approve it, the money is ready to cash out. If they don't decide within 7 days, it's approved automatically. You can cash out from $5 in <Link to={`${P}/earnings`}>Money</Link>.</>),
-      qa("Why US dollars, and what rate do I get?", "Researchers abroad pay for studies in US dollars. When you cash out, you see the exact amount in your own money and the rate before you confirm. The rate is our payout partner's, and joinStudy charges you no fee."),
-      qa("My cash-out didn't arrive", "Most cash-outs arrive within minutes. Open it in Money to see where it is. If your bank or network turns it down, it says why and the money comes back to your balance. Still missing after a day? Contact us with its reference (it starts JS-PO-).", <>Most cash-outs arrive within minutes. Open it in <Link to={`${P}/earnings`}>Money</Link> to see where it is. If your bank or network turns it down, it says why and the money comes back to your balance. Still missing after a day? Contact us below with its reference (it starts JS-PO-).</>),
+      qa("When do I get paid for a study?", "When you finish, the researcher checks your work. Once they approve it, the money is in your balance (if they don't decide within 7 days, it's approved automatically). Every Friday at 8 pm UTC we send your whole approved balance, from $5, to your bank. You don't need to ask.", <>When you finish, the researcher checks your work. Once they approve it, the money is in your balance (if they don't decide within 7 days, it's approved automatically). Every Friday at 8 pm UTC we send your whole approved balance, from $5, to the bank account in <Link to={`${P}/earnings`}>Money</Link>. You don't need to ask.</>),
+      qa("Why US dollars, and what rate do I get?", "Researchers abroad pay for studies in US dollars. Your balance is converted to naira when the weekly payout goes out, at that day's rate from our payout partner, Flutterwave. joinStudy charges you no fee."),
+      qa("When does my payout arrive?", "Payouts go out together once a week, on Friday at 8 pm UTC (9 pm in Lagos). Everything approved by then goes that Friday; it usually lands in your bank within minutes of being sent. Payouts are open in Nigeria first; elsewhere your balance waits safely until your country is added."),
+      qa("My payout didn't arrive", "Payouts go out on Friday evenings and most arrive within minutes. Open it in Money to see where it is. If your bank turns it down, it says why and the money comes back to your balance for the next Friday. Still missing after a day? Contact us with its reference (it starts JS-PO-).", <>Payouts go out on Friday evenings and most arrive within minutes. Open it in <Link to={`${P}/earnings`}>Money</Link> to see where it is. If your bank turns it down, it says why and the money comes back to your balance for the next Friday. Still missing after a day? Contact us below with its reference (it starts JS-PO-).</>),
     ],
   },
   {
@@ -31,24 +32,24 @@ const GROUPS: { title: string; items: QA[] }[] = [
   {
     title: "Verification and safety",
     items: [
-      qa("Why do I need to verify?", "Researchers pay for answers from real people, each taking part once. You verify once, before your first study: a code on WhatsApp and a selfie. Then you never do it again."),
-      qa("What happens to my selfie?", "Our verification partner checks it is really you and that you don't already have an account. joinStudy keeps only the result, not the photo or your face data."),
+      qa("Why do I need to verify?", "Researchers pay for answers from real people, each taking part once. You verify once, before your first study: in Nigeria by typing your NIN, which is checked with NIMC in seconds (a quick selfie only if something doesn't match); elsewhere with an ID and a selfie. Then you never do it again."),
+      qa("What happens to my NIN, ID and selfie?", "Our verification partner, Didit, checks them: that it is really you and that you don't already have an account. joinStudy keeps only the result and the last 2 digits of the number, never your NIN, the photo, your face data or your NIMC record."),
       qa("A study asked for money or my bank PIN", "Stop, and don't send anything. joinStudy and real studies never ask for a PIN, password, BVN or OTP, never ask you to pay, and never move you to WhatsApp or another site to finish. Report the study from its page. If you already shared bank details, call your bank now."),
     ],
   },
   {
     title: "My account",
     items: [
-      qa("Change my name", "Your name is checked against your selfie and your payout account, so it can't be changed in Settings. If it's spelled wrong, contact us below."),
+      qa("Change my name", "Your name is checked against your ID and your payout account, so it can't be changed in Settings. If it's spelled wrong, contact us below."),
       qa("Get a copy of my data", "Go to Settings, then Your data, and choose Download a copy.", <>Go to <Link to={`${P}/settings/data`}>Settings, then Your data</Link>, and choose Download a copy.</>),
-      qa("Close my account", "Go to Settings, then Your data, and choose Close my account. Cash out what's ready first: closing gives it up.", <>Go to <Link to={`${P}/settings/data`}>Settings, then Your data</Link>, and choose Close my account. Cash out what's ready first: closing gives it up.</>),
+      qa("Close my account", "Go to Settings, then Your data, and choose Close my account. Wait for Friday's payout first: closing gives up what's left in your balance.", <>Go to <Link to={`${P}/settings/data`}>Settings, then Your data</Link>, and choose Close my account. Wait for Friday's payout first: closing gives up what's left in your balance.</>),
     ],
   },
 ];
 
 const TOPICS: { value: HelpTopic; label: string }[] = [
   { value: "account", label: "My account" },
-  { value: "money", label: "Money and cash-outs" },
+  { value: "money", label: "Money and payouts" },
   { value: "verification", label: "Getting verified" },
   { value: "study", label: "A study" },
   { value: "other", label: "Something else" },

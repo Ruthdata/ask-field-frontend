@@ -31,6 +31,10 @@ export const METHODS: { id: StudyMethod; label: string; word: string; note: stri
 
 export const methodById = (id?: string) => METHODS.find((m) => m.id === id);
 
+/** AI evaluation is run with our team (managed) unless the workspace is switched on: the other methods are self-serve. */
+export const AI_METHOD: StudyMethod = "ai-evaluation";
+export const methodsFor = (aiAllowed: boolean) => METHODS.filter((m) => aiAllowed || m.id !== AI_METHOD);
+
 /** Where participants can be recruited today. Keep in step with the homepage wallets. */
 export const PARTICIPANT_COUNTRIES = [
   { name: "Nigeria", open: true },

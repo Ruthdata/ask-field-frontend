@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { LogoMark } from "./Logo";
-import { ROUTES, SUPPORT_EMAIL } from "@/lib/site";
+import { ROUTES, SOCIAL, SUPPORT_EMAIL } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
@@ -17,6 +17,15 @@ export default function SiteFooter() {
             <Link to={ROUTES.foundingLabs}>Founding labs</Link>
             <a href="/#faq">Help</a>
           </nav>
+          <ul className="social" aria-label="joinStudy on social media">
+            {SOCIAL.map((s) => (
+              <li key={s.name}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer me" aria-label={`joinStudy on ${s.name} (opens in a new tab)`}>
+                  {s.name}
+                </a>
+              </li>
+            ))}
+          </ul>
           <a className="mail" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>

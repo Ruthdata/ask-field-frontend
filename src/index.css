@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/*
+ * joinStudy type, self-hosted (@fontsource-variable, see main.tsx):
+ * Bricolage Grotesque for headlines and the logo; Geist for body text, buttons, menus and paragraphs;
+ * Geist Mono for small labels ("Researchers", "AI teams"), captions and figures.
+ */
+:root {
+  --js-display: 'Bricolage Grotesque Variable','Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;
+  --js-body: 'Geist Variable','Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --js-mono: 'Geist Mono Variable','Geist Mono',ui-monospace,Menlo,monospace;
+}
+@theme {
+  --font-sans: var(--js-body);
+  --font-mono: var(--js-mono);
+  --font-display: var(--js-display);
+}
+@layer base {
+  html, body { font-family: var(--js-body); }
+  button, input, select, textarea { font-family: inherit; }
+  :where(h1, h2) { font-family: var(--js-display); }
+  :where(code, kbd, samp, pre) { font-family: var(--js-mono); }
+}
+
 
 .input {
   width: 100%;

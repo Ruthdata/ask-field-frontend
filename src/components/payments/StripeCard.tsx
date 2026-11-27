@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { loadStripe } from "@stripe/stripe-js";
+// The "pure" entry loads Stripe.js only when a Stripe card form opens (Stripe is switched off by default), not on every page.
+import { loadStripe } from "@stripe/stripe-js/pure";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 
 /** Stripe's card form (Payment Element). Used to launch a study (Stage 5) and to add places (Stage 6). */

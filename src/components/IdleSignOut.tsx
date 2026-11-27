@@ -92,7 +92,7 @@ export default function IdleSignOut() {
 
 const S: Record<string, React.CSSProperties> = {
   scrim: { position: "fixed", inset: 0, zIndex: 1000, background: "rgba(18,14,34,.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 },
-  box: { width: "min(440px, 100%)", boxSizing: "border-box", background: "#fff", color: "#120e22", borderRadius: 24, padding: "clamp(20px, 5vw, 32px)", display: "grid", gap: 14, boxShadow: "0 24px 80px rgba(18,14,34,.3)", fontFamily: "Geist, system-ui, sans-serif" },
+  box: { width: "min(440px, 100%)", boxSizing: "border-box", background: "#fff", color: "#120e22", borderRadius: 24, padding: "clamp(20px, 5vw, 32px)", display: "grid", gap: 14, boxShadow: "0 24px 80px rgba(18,14,34,.3)", fontFamily: "var(--js-body)" },
   h: { margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-.04em", lineHeight: 1.1 },
   p: { margin: 0, fontSize: 15.5, lineHeight: 1.55, color: "#4b4664" },
   row: { display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 },

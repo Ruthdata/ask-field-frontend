@@ -1,3 +1,4 @@
+import { SOCIAL } from "./site";
 export type RobotsDirective =
   | "index, follow"
   | "noindex, follow"
@@ -22,7 +23,7 @@ export const SITE_URL = (siteUrlFromEnv || "https://www.joinstudy.io").replace(
   "",
 );
 export const SITE_NAME = "joinStudy";
-export const DEFAULT_IMAGE = "/images/find-participants.png";
+export const DEFAULT_IMAGE = "/og-image-1200x630.png";
 export const DEFAULT_DESCRIPTION =
   "joinStudy helps researchers recruit verified participants globally and helps participants join legitimate paid research studies.";
 
@@ -48,8 +49,8 @@ function organizationJsonLd() {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl("/joinstudy-logo-icon.png"),
-    sameAs: [],
+    logo: absoluteUrl("/icon-512.png"),
+    sameAs: SOCIAL.map((s) => s.url),
   };
 }
 

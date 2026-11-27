@@ -4,7 +4,7 @@ import type { StudyCard, StudyMethod } from "@/redux/api/participantApi";
 /** Participant Stage 3: words and formats shared by home, the study list and the study page. */
 
 /** The display face (loaded in index.html). */
-export const DISPLAY = { fontFamily: "'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif" } as const;
+export const DISPLAY = { fontFamily: "var(--js-display)" } as const;
 
 export const METHOD_LABEL: Record<StudyMethod, string> = {
   survey: "Survey",

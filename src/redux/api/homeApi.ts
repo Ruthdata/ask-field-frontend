@@ -43,6 +43,8 @@ export interface HomeSummary {
     firstMethod: string;
     verification: "none" | "pending" | "verified" | "rejected";
     feeRate: number;
+    /** AI evaluation is a managed service: true only for workspaces joinStudy switched on. */
+    aiEvaluation?: boolean;
   };
   counts: { total: number; draft: number; live: number; closed: number };
   studies: HomeStudy[];

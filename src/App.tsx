@@ -14,7 +14,7 @@ import FinishCode from "./pages/participate/studies/FinishCode";
 import MyStudies from "./pages/participate/after/MyStudies";
 import MyDecision from "./pages/participate/after/Decision";
 import AskDecision from "./pages/participate/after/Ask";
-import StopEmails from "./pages/participate/StopEmails";
+import StopEmails from "./pages/participate/StopEmail";
 import NotFound from "./pages/error/NotFound";
 import ParticipantProfile from "./pages/dashboard/participants/Profile";
 import Money from "./pages/participate/money/Money";
@@ -81,7 +81,7 @@ import LinkedinReturn from "./pages/participate/LinkedinReturn";
 
 export default function App() {
   return (
-    <div style={{ margin: "auto", fontFamily: "Inter, system-ui, Arial" }}>
+    <div style={{ margin: "auto", fontFamily: "var(--js-body)" }}>
       <RouteSEO />
       <ScrollToTop />
       <Toaster />

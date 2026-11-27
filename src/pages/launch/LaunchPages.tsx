@@ -21,6 +21,7 @@ import { readProblem } from "@/lib/session";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { launchPath, planPath } from "@/pages/plan/steps";
 import { StripeCard } from "@/components/payments/StripeCard";
+import { goToCheckout, useCheckoutReturn } from "@/components/payments/checkout";
 import "@/styles/app.css";
 
 /** Stage 5: check everything once → pay (card, invoice or credit) → the researcher publishes it. */
@@ -119,6 +120,9 @@ export function LaunchReview() {
   const { view, isLoading, isError, refetch } = useLaunch();
   const navigate = useNavigate();
   const [agreed, setAgreed] = useState(false);
+  // Back from the card page without paying (cancelled, or the card was declined).
+  const [params] = useSearchParams();
+  const notPaid = params.get("card") === "not-paid";
   if (isLoading) return <Loading />;
   if (isError || !view) return <Failed retry={refetch} />;
   const go = routeFor(view, "review");
@@ -134,6 +138,7 @@ export function LaunchReview() {
     <Shell view={view} step={0} aside={<Order view={view} />}>
       <h1 className="jp-h1">Check everything once</h1>
       <p className="jp-lede">This is what participants will see and what we'll check. Change anything now; after launch you can only add places or close early.</p>
+      {notPaid && <div className="jp-note bad" role="status">The card payment didn't go through, and nothing was charged. Try again, or choose invoice.</div>}
       {view.launchStage === "changes-needed" && <div className="jp-note sun">Your changes add {formatMoney(view.due, cur)}. Pay the difference to send the study back to us.</div>}
       {view.launchStage === "ready" && view.due > 0 && <div className="jp-note sun">Your changes add {formatMoney(view.due, cur)}. Pay the difference, then publish.</div>}
       <Sec id={view.surveyId} title="Basics" slug="basics">
@@ -221,15 +226,15 @@ export function LaunchPay() {
   const credit = useCredit ? Math.min(view.credit, view.due) : 0;
   const toPay = Math.max(0, view.due - credit);
   const cardsOff = view.payments.cards === "unavailable";
-  // const cardsOff = view.payments.cards === "stripe";
-  // Cards off (Stripe not set up): start on invoice, so the Pay button works straight away.
+  // Cards off (Flutterwave not set up): start on invoice, so the Pay button works straight away.
   const method = cardsOff && picked === "card" ? "invoice" : picked;
 
   const submit = async () => {
     setProblem("");
     try {
       const res = (await pay({ id, method: toPay === 0 ? "card" : method, useCredit, agree: true, receipt: rc, publishWhenPaid: method === "invoice" && toPay > 0 && autoPublish }).unwrap()).data;
-      if (res.method === "card" && res.status === "pending") setStarted(res);
+      if (res.method === "card" && res.status === "pending" && res.provider === "flutterwave" && res.checkoutUrl) goToCheckout(res.checkoutUrl);
+      else if (res.method === "card" && res.status === "pending") setStarted(res);
       else navigate(launchPath(id, "status"));
     } catch (err) {
       setProblem(readProblem(err).message);
@@ -255,7 +260,7 @@ export function LaunchPay() {
             <h2 id="pm">How you'll pay</h2>
             <div role="radiogroup" aria-labelledby="pm" className="jp-opts">
               <button type="button" role="radio" aria-checked={method === "card"} className="jp-opt" disabled={cardsOff} onClick={() => setMethod("card")}>
-                <span className="jp-dot" aria-hidden="true" /><span className="jp-ot"><b>Card</b><span>{cardsOff ? `Not available yet. Choose invoice, or email ${SUPPORT_EMAIL}.` : view.payments.reviewBeforePublish ? "Paid now. Our check starts straight away." : "Paid now. Then you publish it when you're ready."}</span></span>
+                <span className="jp-dot" aria-hidden="true" /><span className="jp-ot"><b>Card</b><span>{cardsOff ? `Not available yet. Choose invoice, or email ${SUPPORT_EMAIL}.` : `${view.payments.cards === "flutterwave" ? "Visa, Mastercard or American Express, on Flutterwave's secure page. " : ""}${view.payments.reviewBeforePublish ? "Paid now. Our check starts straight away." : "Paid now. Then you publish it when you're ready."}`}</span></span>
               </button>
               <button type="button" role="radio" aria-checked={method === "invoice"} className="jp-opt" onClick={() => setMethod("invoice")}>
                 <span className="jp-dot" aria-hidden="true" /><span className="jp-ot"><b>Invoice or bank transfer</b><span>For universities and companies paying by purchase order. {view.payments.reviewBeforePublish ? "We start our check when the money arrives." : "You can publish it once the money arrives."}</span></span>
@@ -301,7 +306,7 @@ export function LaunchPay() {
       {started && (
         <section className="jp-sec" aria-labelledby="cd">
           <h2 id="cd">Card</h2>
-          {started.provider === "stripe" && started.publishableKey ? (
+          {started.provider === "stripe" && started.publishableKey && started.clientSecret ? (
             <StripeCard publishableKey={started.publishableKey} clientSecret={started.clientSecret} amountLabel={formatMoney(started.amount, started.currency)} returnUrl={`${window.location.origin}${launchPath(id, "status")}`} />
           ) : (
             <>
@@ -334,9 +339,11 @@ export function LaunchStatus() {
   // The ⋯ menu's "Publish now" opens this page with the confirmation showing.
   const [confirming, setConfirming] = useState<"publish" | "refund" | null>(params.get("publish") ? "publish" : null);
   const [problem, setProblem] = useState("");
-  if (isLoading) return <Loading />;
+  // Back from Flutterwave's card page: confirm the payment with Flutterwave before showing anything.
+  const back = useCheckoutReturn(id);
+  if (isLoading || back.checking) return <Loading />;
   if (isError || !view) return <Failed retry={refetch} />;
-  if (view.status === "draft" && view.launchStage === "none") return <Navigate to={launchPath(id)} replace />;
+  if (view.status === "draft" && view.launchStage === "none") return <Navigate to={`${launchPath(id)}${back.outcome && back.outcome !== "paid" ? "?card=not-paid" : ""}`} replace />;
 
   const live = view.status === "live";
   const stage = live ? "live" : view.launchStage;

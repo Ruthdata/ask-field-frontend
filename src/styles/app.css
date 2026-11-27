@@ -4,9 +4,9 @@
   --sun:#f0c93a; --sun-hi:#ffe17a; --sun-ink:#251d00; --sun-soft:#fff8dc;
   --paper:#ffffff; --mist:#f6f5fa; --ink:#120e22; --ink-2:#4b4664; --mute:#646080; --line:#ebe9f2; --line-2:#f1eff6;
   --on-night-2:#bdb6de;
-  --display:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;
-  --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  --display:var(--js-display);
+  --body:var(--js-body);
+  --mono:var(--js-mono);
   min-height:100vh; background:var(--mist); color:var(--ink); font-family:var(--body); -webkit-font-smoothing:antialiased;
   display:flex;
 }
@@ -142,7 +142,7 @@ a.ja-tr:hover,.ja-tr.row:hover{background:#fbfaf6}
 .ja-tr .act{position:relative;z-index:1;display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end}
 .ja-dots{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--ink-2);cursor:pointer}
 .ja-dots:hover,.ja-dots[aria-expanded="true"]{background:var(--line-2);color:var(--ink)}
-.ja-pop{position:fixed;z-index:85;width:220px;box-sizing:border-box;padding:6px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #ebe9f2,0 16px 48px rgba(18,14,34,.18);display:flex;flex-direction:column;font-family:Geist,system-ui,sans-serif}
+.ja-pop{position:fixed;z-index:85;width:220px;box-sizing:border-box;padding:6px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #ebe9f2,0 16px 48px rgba(18,14,34,.18);display:flex;flex-direction:column;font-family:var(--js-body)}
 .ja-pop [role=menuitem]{height:42px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;font-size:15px;color:#120e22;cursor:pointer}
 .ja-pop [role=menuitem]:hover,.ja-pop [role=menuitem]:focus-visible{background:#f6f5fa;outline:none}
 .ja-pop [role=menuitem].danger{color:#9a3412}
@@ -186,7 +186,7 @@ a.ja-tr:hover,.ja-tr.row:hover{background:#fbfaf6}
 /* ---------- Stage 4: study planner (its own full page, no sidebar) ---------- */
 .jp{--night:#120e22; --night-2:#1c1634; --night-3:#2a2250; --sun:#f0c93a; --sun-hi:#ffe17a; --sun-ink:#251d00; --sun-soft:#fff8dc;
   --paper:#ffffff; --mist:#f6f5fa; --ink:#120e22; --ink-2:#4b4664; --mute:#646080; --line:#ebe9f2; --line-2:#f1eff6; --on-night-2:#bdb6de;
-  --display:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif; --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  --display:var(--js-display); --body:var(--js-body); --mono:var(--js-mono);
   min-height:100vh; background:var(--mist); color:var(--ink); font-family:var(--body); -webkit-font-smoothing:antialiased}
 .jp *,.jp *::before,.jp *::after{box-sizing:border-box}
 .jp :focus-visible{outline:2px solid var(--sun);outline-offset:3px;border-radius:8px}

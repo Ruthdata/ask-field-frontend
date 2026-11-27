@@ -5,7 +5,7 @@ import { useGetPayoutMethodQuery, useSavePayoutMethodMutation, type MethodOption
 import { DISPLAY } from "../studies/studyText";
 import { methodName } from "./methodText";
 
-/** Participant canvas 6.2: where to send their money. Checked by the payout partner; the name must be theirs. */
+/** Participant canvas 6.2: where to send their money (Nigerian banks at first). Checked by Flutterwave; the name must be theirs. */
 export default function PayoutMethod() {
   const { data, isLoading } = useGetPayoutMethodQuery(undefined, { refetchOnMountOrArgChange: true });
   const v = data?.data;
@@ -19,10 +19,14 @@ export default function PayoutMethod() {
       {isLoading && <div className="h-72 animate-pulse rounded-[20px] bg-gray-100" aria-busy="true" />}
       {v?.current && (
         <div className="rounded-2xl border border-[#ebe9f2] bg-white px-4 py-3 text-[14.5px]">
-          Now: <b>{methodName(v.current)}</b> · {v.current.accountName}. Saving a different account pauses cash-outs for 48 hours.
+          Now: <b>{methodName(v.current)}</b> · {v.current.accountName}. Saving a different account pauses payouts for 48 hours.
         </div>
       )}
-      {v && v.options.length === 0 && <p className="m-0 text-[15px]">We can't pay out in {v.country} yet.</p>}
+      {v && v.options.length === 0 && (
+        <p className="m-0 rounded-2xl border border-[#ebe9f2] bg-white px-4 py-3 text-[15px] leading-normal">
+          Payouts to {v.country} are coming soon. Your balance is safe and keeps growing until then.
+        </p>
+      )}
       {v && v.options.length > 0 && <Form options={v.options} />}
     </div>
   );
@@ -80,17 +84,17 @@ function Form({ options }: { options: MethodOption[] }) {
           id="pm-acct"
           value={account}
           onChange={(e) => setAccount(e.target.value)}
-          inputMode={method === "paypal" ? "email" : "numeric"}
-          type={method === "paypal" ? "email" : "text"}
+          inputMode="numeric"
+          type="text"
           autoComplete="off"
           placeholder={opt.accountHint}
           className="h-[52px] rounded-[14px] border-[1.5px] border-[#120e22] bg-white px-3.5 font-mono text-[16px] tracking-wide placeholder:text-[#bdb6de]"
         />
       </div>
       {problem && <div role="alert" className="rounded-[14px] bg-[#fff4ed] px-3.5 py-3 text-[14.5px] leading-snug text-[#7c2d12]">{problem}</div>}
-      <button type="submit" disabled={isLoading} className="h-[52px] rounded-full bg-[#120e22] font-semibold text-white disabled:opacity-60">{isLoading ? "Checking with our payout partner…" : "Save"}</button>
+      <button type="submit" disabled={isLoading} className="h-[52px] rounded-full bg-[#120e22] font-semibold text-white disabled:opacity-60">{isLoading ? "Checking the account…" : "Save"}</button>
       <p className="m-0 text-[13.5px] leading-normal text-[#646080]">
-        Checked and stored by our payout partner; joinStudy keeps only the last digits. The name must match the name on your joinStudy account. One payout account per person. Changing it later pauses cash-outs for 48 hours, and we email you.
+        Checked with our payout partner, Flutterwave. joinStudy shows only the last digits and keeps the number encrypted until your payout. The name must match the name on your joinStudy account. One payout account per person. Changing it later pauses payouts for 48 hours, and we email you.
       </p>
     </form>
   );

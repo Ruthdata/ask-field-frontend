@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFoundingLabMutation, useGetHomeQuery, useStartStudyMutation, type HomeSummary, type StudyMethod } from "@/redux/api/homeApi";
 import { useGetPricingQuery, VERIFIABLE } from "@/redux/api/setupApi";
-import { estimateCost, formatMoney, methodById, needsYouLink, PARTICIPANT_COUNTRIES, percent, rateDefaults, studyLink } from "@/lib/study";
+import { AI_METHOD, estimateCost, formatMoney, methodById, needsYouLink, PARTICIPANT_COUNTRIES, percent, rateDefaults, studyLink } from "@/lib/study";
+import { useAiEvaluationAllowed } from "@/hooks/useAiEvaluation";
 import { readProblem } from "@/lib/session";
 import { ROUTES, SUPPORT_EMAIL } from "@/lib/site";
 import MethodPicker from "@/components/researcher/MethodPicker";
@@ -77,7 +78,9 @@ function FirstVisit({ h }: { h: HomeSummary }) {
 
 function FirstStudy({ fromSetup }: { fromSetup: string }) {
   const navigate = useNavigate();
-  const known = methodById(fromSetup);
+  const aiAllowed = useAiEvaluationAllowed();
+  // AI evaluation is managed: chosen at setup but not switched on, start from a survey (the pilot card is shown).
+  const known = methodById(fromSetup)?.id === AI_METHOD && !aiAllowed ? undefined : methodById(fromSetup);
   const [method, setMethod] = useState<StudyMethod>(known?.id ?? "survey");
   const [start, { isLoading, error }] = useStartStudyMutation();
   const go = async () => {

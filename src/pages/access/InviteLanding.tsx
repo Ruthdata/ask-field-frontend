@@ -25,7 +25,7 @@ export default function InviteLanding() {
     navigate(i.type === "researcher" ? `/auth/sign-up/researcher?ref=${i.code}&source=referral` : `/participate?ref=${i.code}`, { replace: true });
   }, [data, isError, code, navigate]);
   return (
-    <div style={{ minHeight: "60vh", display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif", color: "#4b4664" }} aria-busy="true">
+    <div style={{ minHeight: "60vh", display: "grid", placeItems: "center", fontFamily: "var(--js-body)", color: "#4b4664" }} aria-busy="true">
       Opening your invite…
     </div>
   );

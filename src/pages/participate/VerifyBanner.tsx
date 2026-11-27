@@ -15,14 +15,14 @@ export default function VerifyBanner() {
   if (v.status === "review" || v.status === "checking") {
     return (
       <div role="status" className={`${box} bg-gray-100 text-gray-900`}>
-        <span>We're checking your selfie. You can take studies once that's done, usually within 24 hours.</span>
+        <span>We're checking your ID. You can take studies once that's done, usually within 24 hours.</span>
       </div>
     );
   }
   if (v.status === "duplicate" || v.status === "rejected") {
     return (
       <div role="alert" className={`${box} bg-orange-50 text-orange-900`}>
-        <span>{v.status === "duplicate" ? "This account matches another joinStudy account, so it can't take studies. Please sign in to that one." : "This account can't take studies. Email hello@joinstudy.io if you think that's a mistake."}</span>
+        <span>{v.status === "duplicate" ? "This ID is already on another joinStudy account, so this one can't take studies. Please sign in to that one." : "This account can't take studies. Email hello@joinstudy.io if you think that's a mistake."}</span>
       </div>
     );
   }
@@ -33,7 +33,7 @@ export default function VerifyBanner() {
     <div className={`${box} bg-yellow-50 border border-yellow-300 text-gray-900`}>
       <span>
         <b>You qualify for {q.count === 1 ? "1 study" : `${q.count} studies`}</b>
-        {pay}. Get verified once to start: a WhatsApp code and a quick selfie.
+        {pay}. Get verified once to start: type your NIN (outside Nigeria, an ID and a quick selfie).
       </span>
       <Link to="/participate/verify" className="inline-flex h-11 items-center rounded-full bg-gray-900 px-5 font-semibold text-white no-underline">
         Get verified

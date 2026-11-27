@@ -5,9 +5,9 @@
   --lilac:#b4a7f5; --lilac-hi:#d9d1ff;
   --paper:#ffffff; --mist:#f6f5fa; --ink:#120e22; --ink-2:#4b4664; --mute:#646080; --line:#ebe9f2;
   --on-night:#ece9fa; --on-night-2:#bdb6de;
-  --display:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;
-  --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  --display:var(--js-display);
+  --body:var(--js-body);
+  --mono:var(--js-mono);
   --max:1200px; --gut:clamp(16px,4vw,48px);
   color-scheme:light;
 }
@@ -211,6 +211,9 @@ body.menu-open .mk .nav{background:transparent;box-shadow:none;color:#fff;backdr
 .mk footer nav{display:flex;gap:24px;flex-wrap:wrap}
 .mk footer a:hover{color:var(--ink)}
 .mk footer .mail{color:var(--ink);font-weight:500;user-select:all}
+.mk footer .social{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+.mk footer .social a{display:inline-block;padding:6px 0;color:var(--mute)}
+.mk footer .social a:hover,.mk footer .social a:focus-visible{color:var(--ink)}
 .mk .rise{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 @media (max-width:1000px){.mk .links,.mk .signin{display:none}

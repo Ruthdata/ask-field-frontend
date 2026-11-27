@@ -7,32 +7,25 @@ import type { Session } from "@/lib/session";
 export const PARTICIPANT_COUNTRIES = ["Nigeria", "Ghana", "Kenya"] as const;
 export type ParticipantCountry = (typeof PARTICIPANT_COUNTRIES)[number];
 export const CALLING_CODE: Record<string, string> = { Nigeria: "234", Ghana: "233", Kenya: "254" };
-export const PHONE_EXAMPLE: Record<string, string> = { Nigeria: "0803 555 0142", Ghana: "024 555 0142", Kenya: "0712 555 142" };
-
 export type VerificationStatus = "none" | "phone" | "checking" | "verified" | "review" | "duplicate" | "rejected";
-export type SelfieOutcome = "verified" | "retry" | "review" | "duplicate";
-/** Smile ID's camera (SELFIE_PROVIDER=smileid): what the browser needs to open it. */
-export interface SelfieSdk {
-  provider: "smileid";
-  product: "smartselfie";
-  environment: "sandbox" | "production";
-  partnerId: string;
-  callbackUrl: string;
-  partner: { name: string; logoUrl: string; policyUrl: string };
-}
+/** What Didit asks for: Nigerians their NIN (checked against NIMC); everyone else an ID document. Both with a selfie. */
+export type VerifyMethod = "nin" | "document";
 export interface Verification {
   required: boolean;
   status: VerificationStatus;
   consented: boolean;
-  phoneVerified: boolean;
-  phoneLast2: string | null;
-  channel: "whatsapp" | "sms" | null;
-  selfieTriesLeft: number;
-  verifiedAt: string | null;
+  method: VerifyMethod;
   country: string | null;
-  callingCode: string | null;
+  triesLeft: number;
+  /** A Didit session was opened and has no result yet. */
+  sessionOpen: boolean;
+  /** Nigeria: "nin" = type the NIN on this page (checked with NIMC at once); "didit" = a selfie on Didit is needed. */
+  nextStep: "nin" | "didit";
+  idLast2: string | null;
+  verifiedAt: string | null;
   qualifying: { count: number; minPay: number; maxPay: number; currency: string };
-  testMode: { phone: boolean; selfie: boolean };
+  /** No Didit key (development): the page offers buttons to pick what Didit "returned". */
+  testMode: boolean;
 }
 
 export interface ParticipantSignUp {
@@ -108,7 +101,7 @@ export interface ParticipantHome {
   inProgress: { id: string; title: string; pay: number; currency: string; startedAt: string; heldUntil: string | null; expired: boolean; books: boolean }[];
   doneCount: number;
   alerts: { email: boolean };
-  money: { currency: string; waiting: number; ready: number; minPayout: number };
+  money: { currency: string; waiting: number; ready: number; minPayout: number; automatic?: boolean };
   /** Refer a friend: their place in the queue while waiting. */
   waitlist?: { status: "waiting"; country: string; position: number; total: number; score: number; since: string } | null;
 }
@@ -282,19 +275,25 @@ export const participantApi = apiSlice.injectEndpoints({
       query: () => ({ url: "/participants/me/verification/consent", method: "POST" }),
       invalidatesTags: ["Verification"],
     }),
-    sendPhoneCode: b.mutation<ApiSuccess<{ sentTo: string; channel: "whatsapp" | "sms"; retryAfter: number }>, { phone: string; channel: "whatsapp" | "sms" }>({
-      query: (body) => ({ url: "/participants/me/verification/phone/send", method: "POST", body }),
-    }),
-    checkPhoneCode: b.mutation<ApiSuccess<Verification>, { code: string }>({
-      query: (body) => ({ url: "/participants/me/verification/phone/verify", method: "POST", body }),
+    /** Opens a Didit session. `url` is Didit's page; null in test mode. */
+    startVerification: b.mutation<ApiSuccess<{ url: string | null; method: VerifyMethod; test: boolean }>, void>({
+      query: () => ({ url: "/participants/me/verification/start", method: "POST" }),
       invalidatesTags: ["Verification"],
     }),
-    startSelfie: b.mutation<ApiSuccess<{ session: string | null; mode: "test" | "sdk" | "review"; clientToken?: string; sdk?: SelfieSdk }>, void>({
-      query: () => ({ url: "/participants/me/verification/selfie/start", method: "POST" }),
+    /** Nigeria: the NIN, checked with NIMC at once. `url` is Didit's selfie page when something looked off. */
+    checkNin: b.mutation<ApiSuccess<Verification & { result: "verified" | "not_found" | "selfie_needed" | "duplicate" | "review"; url?: string | null }>, { nin: string }>({
+      query: (body) => ({ url: "/participants/me/verification/nin", method: "POST", body }),
+      invalidatesTags: ["Verification", "Studies"],
     }),
-    completeSelfie: b.mutation<ApiSuccess<Verification>, { session: string; testOutcome?: SelfieOutcome }>({
-      query: (body) => ({ url: "/participants/me/verification/selfie/complete", method: "POST", body }),
-      invalidatesTags: ["Verification"],
+    /** Back from Didit (or while waiting): the server fetches the result from Didit. */
+    refreshVerification: b.mutation<ApiSuccess<Verification>, void>({
+      query: () => ({ url: "/participants/me/verification/refresh", method: "POST" }),
+      invalidatesTags: ["Verification", "Studies"],
+    }),
+    /** Test mode only. */
+    finishTestVerification: b.mutation<ApiSuccess<Verification>, { outcome: "Approved" | "Declined" | "In Review"; number?: string }>({
+      query: (body) => ({ url: "/participants/me/verification/test-finish", method: "POST", body }),
+      invalidatesTags: ["Verification", "Studies"],
     }),
   }),
 });
@@ -324,8 +323,7 @@ export const {
   useConfirmParticipantEmailMutation,
   useGetVerificationQuery,
   useConsentToVerificationMutation,
-  useSendPhoneCodeMutation,
-  useCheckPhoneCodeMutation,
-  useStartSelfieMutation,
-  useCompleteSelfieMutation,
+  useStartVerificationMutation, useCheckNinMutation,
+  useRefreshVerificationMutation,
+  useFinishTestVerificationMutation,
 } = participantApi;

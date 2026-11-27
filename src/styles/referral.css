@@ -8,7 +8,7 @@
 .ref-banner[data-tone="dark"] .ref-banner-offer{color:#bdb6de}
 
 .ref-copy{display:flex;gap:8px;align-items:stretch;min-width:0}
-.ref-copy input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;padding:0 16px;border-radius:999px;border:1.5px solid #ebe9f2;background:#fff;color:#120e22;font:inherit;font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:14px;text-overflow:ellipsis}
+.ref-copy input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;padding:0 16px;border-radius:999px;border:1.5px solid #ebe9f2;background:#fff;color:#120e22;font:inherit;font-family:var(--js-mono);font-size:14px;text-overflow:ellipsis}
 .ref-copy button{flex:none;height:50px;padding:0 20px;border-radius:999px;border:0;background:#f0c93a;color:#251d00;font:inherit;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
 .ref-copy button:hover{background:#ffe17a}
 .ref-copy[data-dark] input{background:#1c1634;border-color:#2a2250;color:#fff}
@@ -29,7 +29,7 @@
 .ref-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .ref-stat{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;border:1px solid #ebe9f2;background:#fff}
 .ref-stat .k{font-size:13.5px;color:#646080}
-.ref-stat .v{font-family:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;font-weight:700;font-size:28px;letter-spacing:-.04em;color:#120e22}
+.ref-stat .v{font-family:var(--js-display);font-weight:700;font-size:28px;letter-spacing:-.04em;color:#120e22}
 .ref-stat .s{font-size:13px;color:#646080}
 
 .ref-friends{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -37,7 +37,7 @@
 .ref-friends li:first-child{border-top:0}
 .ref-friends .who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ref-friends .when{font-size:13px;color:#646080}
-.ref-tag{flex:none;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12px;white-space:nowrap}
+.ref-tag{flex:none;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-family:var(--js-mono);font-size:12px;white-space:nowrap}
 .ref-tag.joined{background:#f1eff6;color:#4b4664}
 .ref-tag.qualified{background:#120e22;color:#f0c93a}
 .ref-tag.not-eligible{background:#fff;color:#646080;border:1px solid #ebe9f2}

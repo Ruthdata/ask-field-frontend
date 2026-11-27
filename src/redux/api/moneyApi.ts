@@ -4,7 +4,10 @@ import { apiHeaders } from "@/utils/token";
 
 /** Participant Stage 6: get paid (see the "joinStudy Participant Flow" canvas, 6.1–6.4). */
 
-export type PayoutMethod = "bank" | "mobile-money" | "airtime" | "paypal";
+/** Everything is paid through Flutterwave: bank accounts (Nigeria: every bank, including OPay, PalmPay, Moniepoint), mobile money in Ghana and M-Pesa in Kenya. */
+export type PayoutMethod = "bank" | "mobile-money";
+/** queued = waiting for the weekly payout (Fridays 20:00 UTC); sending = given to Flutterwave; then sent or failed. */
+export type PayoutState = "queued" | "sending" | "sent" | "failed";
 export interface MethodOption {
   method: PayoutMethod;
   label: string;
@@ -15,10 +18,10 @@ export interface MethodOption {
   accountHint: string;
 }
 export interface SavedMethod { method: PayoutMethod; institution: string; last4: string; accountName: string; savedAt: string }
-export interface PayoutMethodView { country: string; currency: string | null; options: MethodOption[]; current: SavedMethod | null; holdUntil: string | null }
+export interface PayoutMethodView { country: string; currency: string | null; payoutsOpen: boolean; automatic: boolean; options: MethodOption[]; current: SavedMethod | null; holdUntil: string | null; nextPayoutAt: string }
 export type MoneyLine =
   | { id: string; kind: "earning"; title: string; surveyId: string | null; amount: number; currency: string; at: string }
-  | { id: string; kind: "payout"; title: string; status: "sending" | "sent" | "failed"; amount: number; currency: string; localAmount: number | null; localCurrency: string | null; reason: string; reference: string; at: string };
+  | { id: string; kind: "payout"; title: string; status: PayoutState; amount: number; currency: string; localAmount: number | null; localCurrency: string | null; queuedFor: string | null; reason: string; reference: string; at: string };
 export interface MoneyView {
   currency: string;
   ready: number;
@@ -26,24 +29,34 @@ export interface MoneyView {
   waitingCount: number;
   onWay: number;
   minPayout: number;
+  /** True (the default): the whole approved balance is paid out every week, with no cash-out button. */
+  automatic: boolean;
+  /** Whether we pay out to their country yet (Nigeria at first). */
+  payoutsOpen: boolean;
+  country: string;
   localCurrency: string | null;
   method: SavedMethod | null;
   holdUntil: string | null;
-  airtimeMax: number;
+  /** When the next weekly payout goes out. */
+  nextPayoutAt: string;
   lines: MoneyLine[];
 }
-export interface Quote { quoteId: string; amount: number; currency: string; rate: number; localAmount: number; localCurrency: string; fee: number; expiresAt: string; to: SavedMethod }
+/** Today's estimate: the money is converted at the payout day's rate. */
+export interface Quote { quoteId: string; amount: number; currency: string; rate: number; localAmount: number; localCurrency: string; estimate: boolean; fee: number; expiresAt: string; payoutAt: string; to: SavedMethod }
 export interface PayoutStatus {
   id: string;
-  status: "sending" | "sent" | "failed";
+  status: PayoutState;
   amount: number;
   currency: string;
   localAmount: number | null;
   localCurrency: string | null;
   rate: number | null;
+  /** True until the payout goes out (the local amount is today's estimate). */
+  estimate: boolean;
   to: { method: PayoutMethod; institution: string; last4: string };
   reference: string;
   requestedAt: string;
+  queuedFor: string | null;
   sentAt: string | null;
   failedAt: string | null;
   reason: string;

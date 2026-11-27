@@ -2,9 +2,9 @@ import { Link, useParams } from "react-router-dom";
 import { formatMoney } from "@/lib/study";
 import { useGetPayoutQuery } from "@/redux/api/moneyApi";
 import { DISPLAY } from "../studies/studyText";
-import { methodName } from "./methodText";
+import { methodName, payoutDay } from "./methodText";
 
-/** Participant canvas 6.4: requested → sent by our payout partner → arrived, or returned to the balance. */
+/** Participant canvas 6.4: requested → in the weekly payout → sent → arrived, or returned to the balance. */
 const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function PayoutStatus() {
@@ -19,7 +19,7 @@ export default function PayoutStatus() {
         Your money
       </Link>
       {isLoading && <div className="h-72 animate-pulse rounded-[20px] bg-gray-100" aria-busy="true" />}
-      {isError && <div role="alert" className="rounded-2xl bg-orange-50 px-4 py-3 text-orange-900">We couldn't find this cash-out.</div>}
+      {isError && <div role="alert" className="rounded-2xl bg-orange-50 px-4 py-3 text-orange-900">We couldn't find this payout.</div>}
       {p && (
         <div role="status" aria-live="polite" className="flex flex-col gap-4">
           <div aria-hidden="true" className={`flex h-16 w-16 items-center justify-center rounded-full ${p.status === "failed" ? "bg-[#fff4ed]" : "bg-[#120e22]"}`}>
@@ -28,19 +28,21 @@ export default function PayoutStatus() {
             </svg>
           </div>
           <h1 style={DISPLAY} className="m-0 text-[30px] font-bold leading-[1.05] tracking-tight">
-            {p.status === "failed" ? "It didn't go through" : p.status === "sent" ? `${local} sent` : `${local} is on its way`}
+            {p.status === "failed" ? "It didn't go through" : p.status === "sent" ? `${local} sent` : p.status === "queued" ? `About ${local} on ${payoutDay(p.queuedFor).split(",")[0]}` : `${local} is on its way`}
           </h1>
           <p className="m-0 text-[15.5px] leading-relaxed text-[#4b4664]">
             {p.status === "failed"
-              ? `${p.reason || "It was turned down."} ${formatMoney(p.amount, p.currency)} is back in your balance. Check your payout method, then cash out again.`
+              ? `${p.reason || "It was turned down."} ${formatMoney(p.amount, p.currency)} is back in your balance. Check your payout method; it goes out again in the next weekly payout.`
               : p.status === "sent"
                 ? "It should show in your account now. If it doesn't within a day, contact us with the reference."
-                : "Most cash-outs arrive in minutes; some take up to a day. We'll email you when it's sent."}
+                : p.status === "queued"
+                  ? `It goes out with the weekly payout on ${payoutDay(p.queuedFor)}. The final amount uses that day's rate. We'll email you when it's sent.`
+                  : "Most payouts arrive in minutes; some take up to a day. We'll email you when it's sent."}
           </p>
           <ol aria-label="Progress" className="m-0 flex list-none flex-col gap-3 rounded-[18px] border border-[#ebe9f2] bg-white p-4 text-[15px]">
-            <Step on label="Requested" when={time(p.requestedAt)} />
-            <Step on={p.status !== "sending"} label="Sent by our payout partner" when={p.status === "sending" ? "Usually minutes" : time(p.sentAt || p.failedAt || p.requestedAt)} />
-            <Step on={p.status !== "sending"} bad={p.status === "failed"} label={p.status === "failed" ? "Returned to your balance" : "Arrived"} when={p.failedAt ? time(p.failedAt) : p.sentAt ? time(p.sentAt) : ""} />
+            <Step on label="Set aside from your balance" when={time(p.requestedAt)} />
+            <Step on={p.status !== "queued"} label="In the weekly payout" when={payoutDay(p.queuedFor)} />
+            <Step on={p.status === "sent" || p.status === "failed"} bad={p.status === "failed"} label={p.status === "failed" ? "Returned to your balance" : "Sent by Flutterwave"} when={p.failedAt ? time(p.failedAt) : p.sentAt ? time(p.sentAt) : p.status === "sending" ? "Usually minutes" : ""} />
           </ol>
           <span className="text-[13.5px] text-[#646080]">Reference {p.reference} · {methodName({ method: p.to.method, institution: p.to.institution, last4: p.to.last4 })}</span>
           <Link to="/dashboard/participant/earnings" className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-[#ebe9f2] bg-white text-[15px] text-[#120e22] no-underline">Back to your money</Link>
