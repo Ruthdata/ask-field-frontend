@@ -16,14 +16,14 @@ import { useCheckoutReturn } from "@/components/payments/checkout";
 /** Stage 6: one live (or closed) study. Overview, the people taking part (or bookings), and messages. */
 type Tab = "overview" | "people" | "messages" | "review";
 
-interface SurveyParticipant {
-  surveyActionId: string;
-  participantId: string;
-  code: string;
-  status: keyof typeof STATUS_WORDS | (string & {});
-  startedAt: string;
-  minutes?: number | null;
-}
+// interface SurveyParticipant {
+//   surveyActionId: string;
+//   participantId: string;
+//   code: string;
+//   status: keyof typeof STATUS_WORDS | (string & {});
+//   startedAt: string;
+//   minutes?: number | null;
+// }
 
 
 export default function StudyPage() {
@@ -267,7 +267,8 @@ function Overview({ live, onMessage, onReview }: { live: LiveView; onMessage: ()
 
 function Participants({ live, onMessage }: { live: LiveView; onMessage: (participantId: string) => void }) {
   const { data, isLoading } = useGetLiveParticipantsQuery(live.surveyId, { pollingInterval: 30000 });
-  const list: SurveyParticipant[] = data?.participants ?? [];  const stuck = new Set(live.stuck.map((s) => s.code));
+  const list = data?.data || [];
+  const stuck = new Set(live.stuck.map((s) => s.code));
   return (
     <section className="ja-card" aria-label="Participants">
       <span className="ja-muted">People appear by their study code. You never see names or contact details; message them here instead.</span>
