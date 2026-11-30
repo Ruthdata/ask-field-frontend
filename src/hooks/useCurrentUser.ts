@@ -1,4 +1,3 @@
-import { STORAGE_KEYS } from "@/config/constants";
 import {
   useLazyGetParticipantQuery,
   useLazyGetResearcherQuery,
@@ -28,7 +27,7 @@ export const useCurrentUser = () => {
           const response = await getParticipant().unwrap();
           if (response.success) setParticipant(response.data);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         const msg = formatApiError(err);
         setError(msg || "Failed to fetch user");
       } finally {
@@ -37,7 +36,7 @@ export const useCurrentUser = () => {
     };
 
     fetchUser();
-  }, [userType]);
+  }, [userType, getParticipant, getResearcher]);
 
   const refetchUser = async () => {
     try {

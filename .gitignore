@@ -25,3 +25,6 @@ dist-ssr
 .env
 .env.local
 .env.*.env
+
+# TypeScript build cache
+*.tsbuildinfo

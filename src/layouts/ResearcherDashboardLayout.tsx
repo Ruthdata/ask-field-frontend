@@ -11,6 +11,7 @@ import { storage } from "@/utils/storage";
 import { apiSlice } from "@/redux/api/slices/appSlice";
 import { clearAuthStorage } from "@/utils/token";
 import "@/styles/app.css";
+import { LogoMark } from "@components/marketing/Logo";
 
 const Icon = ({ d }: { d: string }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -33,10 +34,7 @@ const NAV = [
 
 const Logo = () => (
   <Link to="/" className="ja-logo">
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill="#f0c93a" />
-      <circle cx="12" cy="12" r="4.4" fill="#120e22" />
-    </svg>
+    <LogoMark className="h-6 w-6 flex-none" />
     joinStudy
   </Link>
 );
@@ -51,8 +49,11 @@ export default function ResearcherDashboardLayout() {
   const { data: inbox } = useGetInboxQuery(undefined, { pollingInterval: 60000 });
   const unread = inbox?.data?.unread ?? 0;
   const { data: waitingData } = useGetToReviewQuery(undefined, { pollingInterval: 120000 });
-  const waiting = (waitingData?.data || []).reduce((t, r) => t + r.count + r.toMark, 0);
-  const r = me?.data;
+  const waiting = (waitingData?.data ?? []).reduce(
+    (t: number, r: { count: number; toMark: number }) => t + r.count + r.toMark,
+    0
+  );
+    const r = me?.data;
   const h = home?.data;
 
   // Close the phone menu whenever the page changes.

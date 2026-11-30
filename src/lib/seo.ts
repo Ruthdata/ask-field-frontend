@@ -17,8 +17,9 @@ export type SeoConfig = {
 
 const siteUrlFromEnv = import.meta.env.VITE_FRONTEND_URL;
 
-// The main address (joinstudy.io forwards to www). Set VITE_FRONTEND_URL to the same, so search engines see one site.
-export const SITE_URL = (siteUrlFromEnv || "https://www.joinstudy.io").replace(
+// The one public address: https://joinstudy.io (www.joinstudy.io redirects to it, see vercel.json).
+// Set VITE_FRONTEND_URL to the same, so search engines and shared links see one site.
+export const SITE_URL = (siteUrlFromEnv || "https://joinstudy.io").replace(
   /\/+$/,
   "",
 );
@@ -184,6 +185,18 @@ export const routeSeo: Record<string, SeoConfig> = {
       "Skill-tested native speakers rate, rank and correct your model's outputs in the languages your evals skip.",
     path: "/ai-pilot",
     keywords: ["AI evaluation", "human evaluation", "RLHF", "African languages", "native speaker evaluation"],
+    robots: "index, follow",
+  },
+  "/terms": {
+    title: "Terms of Service | joinStudy",
+    description: "The terms for using joinStudy, for participants who take studies and researchers who run them. joinStudy is run by Joinstudy Inc., Canada.",
+    path: "/terms",
+    robots: "index, follow",
+  },
+  "/privacy": {
+    title: "Privacy Policy | joinStudy",
+    description: "What joinStudy collects, why, who sees it and your choices. Identity checks stay with our partner; we keep only the result.",
+    path: "/privacy",
     robots: "index, follow",
   },
 };

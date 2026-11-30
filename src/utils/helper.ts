@@ -1,7 +1,7 @@
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
 
-export const formatApiError = (err: any)=>{
+export const formatApiError = (err: unknown) => {
     if (err instanceof Error && err.message) {
         return err.message;
     }

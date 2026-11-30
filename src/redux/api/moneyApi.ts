@@ -18,7 +18,7 @@ export interface MethodOption {
   accountHint: string;
 }
 export interface SavedMethod { method: PayoutMethod; institution: string; last4: string; accountName: string; savedAt: string }
-export interface PayoutMethodView { country: string; currency: string | null; payoutsOpen: boolean; automatic: boolean; options: MethodOption[]; current: SavedMethod | null; holdUntil: string | null; nextPayoutAt: string }
+export interface PayoutMethodView { country: string; currency: string | null; payoutsOpen: boolean; automatic: boolean; /** The bank list couldn't be loaded right now (the team is told). */ banksUnavailable?: boolean; options: MethodOption[]; current: SavedMethod | null; holdUntil: string | null; nextPayoutAt: string }
 export type MoneyLine =
   | { id: string; kind: "earning"; title: string; surveyId: string | null; amount: number; currency: string; at: string }
   | { id: string; kind: "payout"; title: string; status: PayoutState; amount: number; currency: string; localAmount: number | null; localCurrency: string | null; queuedFor: string | null; reason: string; reference: string; at: string };

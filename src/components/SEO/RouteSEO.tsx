@@ -53,7 +53,7 @@ export default function RouteSEO() {
     upsertMeta("name", "robots", seo.robots);
     upsertMeta("name", "author", SITE_NAME);
     upsertMeta("name", "application-name", SITE_NAME);
-    upsertMeta("name", "theme-color", "#f0c93a");
+    upsertMeta("name", "theme-color", "#100E23");
 
     upsertMeta("property", "og:site_name", SITE_NAME);
     upsertMeta("property", "og:type", seo.type);

@@ -16,6 +16,16 @@ import { useCheckoutReturn } from "@/components/payments/checkout";
 /** Stage 6: one live (or closed) study. Overview, the people taking part (or bookings), and messages. */
 type Tab = "overview" | "people" | "messages" | "review";
 
+interface SurveyParticipant {
+  surveyActionId: string;
+  participantId: string;
+  code: string;
+  status: keyof typeof STATUS_WORDS | (string & {});
+  startedAt: string;
+  minutes?: number | null;
+}
+
+
 export default function StudyPage() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
@@ -23,21 +33,27 @@ export default function StudyPage() {
   const { data, isLoading, isError, error, refetch } = useGetLiveQuery(id, { pollingInterval: 30000, refetchOnMountOrArgChange: true });
   const { data: threads } = useGetStudyThreadsQuery(id, { pollingInterval: 30000 });
   const [change, setChange] = useState<Change | null>(null);
-  // The ⋯ menu on the Studies list opens a change straight away (?change=pause|places|close).
+  // The ⋯ menu on the Studies list opens a change straight away (?change=pause|places|close): opened while
+  // rendering, then the address is tidied in an effect.
   const wanted = params.get("change");
+  const validWanted = wanted === "pause" || wanted === "places" || wanted === "close" ? wanted : null;
+  const [seenWanted, setSeenWanted] = useState<string | null>(null);
+  if (validWanted !== seenWanted) {
+    setSeenWanted(validWanted);
+    if (validWanted) setChange(validWanted);
+  }
   useEffect(() => {
-    if (wanted === "pause" || wanted === "places" || wanted === "close") {
-      setChange(wanted);
-      const next = new URLSearchParams(params);
-      next.delete("change");
-      setParams(next, { replace: true });
-    }
+    if (!wanted) return;
+    const next = new URLSearchParams(params);
+    next.delete("change");
+    setParams(next, { replace: true });
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
   const [runAgain, againState] = useRunAgainMutation();
   const [problem, setProblem] = useState("");
   const navigate = useNavigate();
   const ws = useWorkspace(); // Stage 9: viewers only look; researchers can't pay
   const live = data?.data;
+
   // Back from Flutterwave's card page after adding places: confirm the payment, then show the new places.
   const back = useCheckoutReturn(id);
   useEffect(() => {
@@ -54,8 +70,11 @@ export default function StudyPage() {
   const go = (t: Tab, extra: Record<string, string> = {}) => setParams({ ...(t === "overview" ? {} : { tab: t }), ...extra }, { replace: true });
   const booking = live.method === "interview" || live.method === "focus-group";
   const peopleLabel = live.method === "interview" ? "Bookings" : live.method === "focus-group" ? "Sessions" : "Participants";
-  const unread = (threads?.data || []).reduce((t, x) => t + x.unread, 0);
-  const isLive = live.status === "live";
+  const unread = (threads?.data || []).reduce(
+    (t: number, x: { unread?: number }) => t + (x.unread ?? 0),
+    0
+  );
+    const isLive = live.status === "live";
   const closesLine = live.status === "closed" ? `closed ${live.closedAt ? shortDate(live.closedAt) : ""}` : live.closes ? `closes ${shortDate(live.closes)}` : "closes when full";
 
   return (
@@ -248,8 +267,7 @@ function Overview({ live, onMessage, onReview }: { live: LiveView; onMessage: ()
 
 function Participants({ live, onMessage }: { live: LiveView; onMessage: (participantId: string) => void }) {
   const { data, isLoading } = useGetLiveParticipantsQuery(live.surveyId, { pollingInterval: 30000 });
-  const list = data?.data || [];
-  const stuck = new Set(live.stuck.map((s) => s.code));
+  const list: SurveyParticipant[] = data?.participants ?? [];  const stuck = new Set(live.stuck.map((s) => s.code));
   return (
     <section className="ja-card" aria-label="Participants">
       <span className="ja-muted">People appear by their study code. You never see names or contact details; message them here instead.</span>

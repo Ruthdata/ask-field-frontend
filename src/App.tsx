@@ -1,83 +1,91 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import Homepage from "./pages/landing/Homepage";
 import HomeLayout from "./layouts/HomeLayout";
-import Waitlist from "./pages/landing/Waitlist";
 import PublicRoute from "./routes/PublicRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
-import ParticipantDashboardLayout from "./layouts/ParticipantDashboardLayout";
-import ParticipantHome from "./pages/participate/studies/Home";
-import StudiesList from "./pages/participate/studies/StudiesList";
-import ParticipantStudyPage from "./pages/participate/studies/StudyPage";
-import HiddenStudies from "./pages/participate/studies/HiddenStudies";
-import FinishCode from "./pages/participate/studies/FinishCode";
-import MyStudies from "./pages/participate/after/MyStudies";
-import MyDecision from "./pages/participate/after/Decision";
-import AskDecision from "./pages/participate/after/Ask";
-import StopEmails from "./pages/participate/StopEmail";
 import NotFound from "./pages/error/NotFound";
-import ParticipantProfile from "./pages/dashboard/participants/Profile";
-import Money from "./pages/participate/money/Money";
-import PayoutMethodPage from "./pages/participate/money/PayoutMethod";
-import CashOut from "./pages/participate/money/CashOut";
-import PayoutStatus from "./pages/participate/money/PayoutStatus";
-import ParticipantSettings from "./pages/participate/account/Settings";
-import YourData from "./pages/participate/account/YourData";
-import ParticipantHelp from "./pages/participate/account/Help";
-import ReportStudy from "./pages/participate/account/ReportStudy";
-import { AccountClosed, ConfirmNewEmail } from "./pages/participate/account/PublicPages";
-import Messages from "./pages/dashboard/participants/Messages";
-import ResearcherPending from "./pages/landing/ResearcherPending";
-import ResearcherDashboardLayout from "./layouts/ResearcherDashboardLayout";
-import ResearcherHome from "./pages/dashboard/researchers/ResearcherHome";
-import Studies from "./pages/dashboard/researchers/Studies";
-import NewStudy from "./pages/dashboard/researchers/NewStudy";
-import CostEstimate from "./pages/dashboard/researchers/CostEstimate";
-import PlanPage from "./pages/plan/PlanPage copy";
-import { LaunchPay, LaunchReview, LaunchStatus } from "./pages/launch/LaunchPages";
-import OldEditorRedirect from "./pages/plan/OldEditorRedirect";
-import FinishLink from "./pages/landing/FinishLink";
-import Projects from "./pages/dashboard/researchers/Projects";
-import Project from "./pages/dashboard/researchers/Project";
-import Wallet from "./pages/dashboard/researchers/Wallet";
-import Refer from "./pages/dashboard/researchers/Refer";
-import Invite from "./pages/participate/Invite";
-import InviteLanding from "./pages/access/InviteLanding";
-import WorkspaceTeam from "./pages/dashboard/researchers/WorkspaceTeam";
-import ResearcherSupport from "./pages/dashboard/researchers/HelpSupport";
-import ResearcherMessages from "./pages/dashboard/researchers/Messages";
-import StudyPage from "./pages/run/StudyPage";
-import BookPage from "./pages/participant/BookPage";
-import JoinPage from "./pages/team/JoinPage";
-import SettingsPage from "./pages/team/SettingsPage";
-import ConfirmEmailChange from "./pages/team/ConfirmEmailChange";
-import SurveyActions from "./pages/dashboard/researchers/SurveyActions";
-import CompleteSurvey from "./pages/landing/CompleteSurvey";
 import RouteSEO from "./components/SEO/RouteSEO";
 import ScrollToTop from "./components/ScrollToTop";
-import FoundingLabs from "./pages/landing/FoundingLabs";
-import RequestCountry from "./pages/landing/RequestCountry";
-import AiPilot from "./pages/landing/AiPilot";
-import ResearcherSignUp from "./pages/access/ResearcherSignUp";
-import CheckEmail from "./pages/access/CheckEmail";
-import ConfirmEmail from "./pages/access/ConfirmEmail";
-import SignIn from "./pages/access/SignIn";
-import StartPage from "./pages/access/StartPage";
 import IdleSignOut from "./components/IdleSignOut";
-import ResetAccess from "./pages/access/ResetAccess";
-import LegalPending from "./pages/access/LegalPending";
 import RedirectWithQuery from "./routes/RedirectWithQuery";
-import SetupAbout from "./pages/setup/SetupAbout";
-import SetupVerify from "./pages/setup/SetupVerify";
-import JoinCountry from "./pages/participate/JoinCountry";
-import ParticipantSignUp from "./pages/participate/ParticipantSignUp";
-import ParticipantCheckEmail from "./pages/participate/ParticipantCheckEmail";
-import ParticipantEmailLink from "./pages/participate/ParticipantEmailLink";
-import ParticipantWelcome from "./pages/participate/ParticipantWelcome";
-import VerifyPage from "./pages/participate/VerifyPage";
-import AboutYou from "./pages/participate/AboutYou";
-import AboutDone from "./pages/participate/AboutDone";
-import LinkedinReturn from "./pages/participate/LinkedinReturn";
+
+// Pages load when they're first opened, so a participant on mobile data doesn't download the researcher
+// dashboard and the study planner just to see the homepage. The homepage and the guards load straight away.
+const Waitlist = lazy(() => import("./pages/landing/Waitlist"));
+const ParticipantDashboardLayout = lazy(() => import("./layouts/ParticipantDashboardLayout"));
+const ParticipantHome = lazy(() => import("./pages/participate/studies/Home"));
+const StudiesList = lazy(() => import("./pages/participate/studies/StudiesList"));
+const ParticipantStudyPage = lazy(() => import("./pages/participate/studies/StudyPage"));
+const HiddenStudies = lazy(() => import("./pages/participate/studies/HiddenStudies"));
+const FinishCode = lazy(() => import("./pages/participate/studies/FinishCode"));
+const MyStudies = lazy(() => import("./pages/participate/after/MyStudies"));
+const MyDecision = lazy(() => import("./pages/participate/after/Decision"));
+const AskDecision = lazy(() => import("./pages/participate/after/Ask"));
+const StopEmails = lazy(() => import("./pages/participate/StopEmail"));
+const ParticipantProfile = lazy(() => import("./pages/dashboard/participants/Profile"));
+const Money = lazy(() => import("./pages/participate/money/Money"));
+const PayoutMethodPage = lazy(() => import("./pages/participate/money/PayoutMethod"));
+const CashOut = lazy(() => import("./pages/participate/money/CashOut"));
+const PayoutStatus = lazy(() => import("./pages/participate/money/PayoutStatus"));
+const ParticipantSettings = lazy(() => import("./pages/participate/account/Settings"));
+const YourData = lazy(() => import("./pages/participate/account/YourData"));
+const ParticipantHelp = lazy(() => import("./pages/participate/account/Help"));
+const ReportStudy = lazy(() => import("./pages/participate/account/ReportStudy"));
+const AccountClosed = lazy(() => import("./pages/participate/account/PublicPages").then((m) => ({ default: m.AccountClosed })));
+const ConfirmNewEmail = lazy(() => import("./pages/participate/account/PublicPages").then((m) => ({ default: m.ConfirmNewEmail })));
+const Messages = lazy(() => import("./pages/dashboard/participants/Messages"));
+const ResearcherPending = lazy(() => import("./pages/landing/ResearcherPending"));
+const ResearcherDashboardLayout = lazy(() => import("./layouts/ResearcherDashboardLayout"));
+const ResearcherHome = lazy(() => import("./pages/dashboard/researchers/ResearcherHome"));
+const Studies = lazy(() => import("./pages/dashboard/researchers/Studies"));
+const NewStudy = lazy(() => import("./pages/dashboard/researchers/NewStudy"));
+const CostEstimate = lazy(() => import("./pages/dashboard/researchers/CostEstimate"));
+const PlanPage = lazy(() => import("./pages/plan/PlanPage"));
+const LaunchPay = lazy(() => import("./pages/launch/LaunchPages").then((m) => ({ default: m.LaunchPay })));
+const LaunchReview = lazy(() => import("./pages/launch/LaunchPages").then((m) => ({ default: m.LaunchReview })));
+const LaunchStatus = lazy(() => import("./pages/launch/LaunchPages").then((m) => ({ default: m.LaunchStatus })));
+const OldEditorRedirect = lazy(() => import("./pages/plan/OldEditorRedirect"));
+const FinishLink = lazy(() => import("./pages/landing/FinishLink"));
+const Projects = lazy(() => import("./pages/dashboard/researchers/Projects"));
+const Project = lazy(() => import("./pages/dashboard/researchers/Project"));
+const Wallet = lazy(() => import("./pages/dashboard/researchers/Wallet"));
+const Refer = lazy(() => import("./pages/dashboard/researchers/Refer"));
+const Invite = lazy(() => import("./pages/participate/Invite"));
+const InviteLanding = lazy(() => import("./pages/access/InviteLanding"));
+const WorkspaceTeam = lazy(() => import("./pages/dashboard/researchers/WorkspaceTeam"));
+const ResearcherSupport = lazy(() => import("./pages/dashboard/researchers/HelpSupport"));
+const ResearcherMessages = lazy(() => import("./pages/dashboard/researchers/Messages"));
+const StudyPage = lazy(() => import("./pages/run/StudyPage"));
+const BookPage = lazy(() => import("./pages/participant/BookPage"));
+const JoinPage = lazy(() => import("./pages/team/JoinPage"));
+const SettingsPage = lazy(() => import("./pages/team/SettingsPage"));
+const ConfirmEmailChange = lazy(() => import("./pages/team/ConfirmEmailChange"));
+const SurveyActions = lazy(() => import("./pages/dashboard/researchers/SurveyActions"));
+const CompleteSurvey = lazy(() => import("./pages/landing/CompleteSurvey"));
+const FoundingLabs = lazy(() => import("./pages/landing/FoundingLabs"));
+const RequestCountry = lazy(() => import("./pages/landing/RequestCountry"));
+const AiPilot = lazy(() => import("./pages/landing/AiPilot"));
+const ResearcherSignUp = lazy(() => import("./pages/access/ResearcherSignUp"));
+const CheckEmail = lazy(() => import("./pages/access/CheckEmail"));
+const ConfirmEmail = lazy(() => import("./pages/access/ConfirmEmail"));
+const SignIn = lazy(() => import("./pages/access/SignIn"));
+const StartPage = lazy(() => import("./pages/access/StartPage"));
+const ResetAccess = lazy(() => import("./pages/access/ResetAccess"));
+const Privacy = lazy(() => import("./pages/legal/Legal").then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import("./pages/legal/Legal").then((m) => ({ default: m.Terms })));
+const SetupAbout = lazy(() => import("./pages/setup/SetupAbout"));
+const SetupVerify = lazy(() => import("./pages/setup/SetupVerify"));
+const JoinCountry = lazy(() => import("./pages/participate/JoinCountry"));
+const ParticipantSignUp = lazy(() => import("./pages/participate/ParticipantSignUp"));
+const ParticipantCheckEmail = lazy(() => import("./pages/participate/ParticipantCheckEmail"));
+const ParticipantEmailLink = lazy(() => import("./pages/participate/ParticipantEmailLink"));
+const ParticipantWelcome = lazy(() => import("./pages/participate/ParticipantWelcome"));
+const VerifyPage = lazy(() => import("./pages/participate/VerifyPage"));
+const AboutYou = lazy(() => import("./pages/participate/AboutYou"));
+const AboutDone = lazy(() => import("./pages/participate/AboutDone"));
+const LinkedinReturn = lazy(() => import("./pages/participate/LinkedinReturn"));
 
 export default function App() {
   return (
@@ -86,6 +94,7 @@ export default function App() {
       <ScrollToTop />
       <Toaster />
       <IdleSignOut />
+      <Suspense fallback={<div aria-busy="true" style={{ minHeight: "100vh" }} />}>
       <Routes>
         <Route path="/" element={<HomeLayout />}>
           <Route index element={<Homepage />} />
@@ -96,6 +105,8 @@ export default function App() {
           <Route path="founding-labs" element={<FoundingLabs />} />
           <Route path="request-a-country" element={<RequestCountry />} />
           <Route path="ai-pilot" element={<AiPilot />} />
+          <Route path="terms" element={<Terms />} />
+          <Route path="privacy" element={<Privacy />} />
         </Route>
         {/* Stage 1: arrive, sign up, sign in (see the "joinStudy Researcher Flow" canvas) */}
         <Route element={<PublicRoute />}>
@@ -111,8 +122,6 @@ export default function App() {
         {/* Refer a friend: an invite link */}
         <Route path="/r/:code" element={<InviteLanding />} />
         <Route path="/settings/confirm-email" element={<ConfirmEmailChange />} />
-        <Route path="/terms" element={<LegalPending title="Terms of Service" />} />
-        <Route path="/privacy" element={<LegalPending title="Privacy Policy" />} />
         {/* Old addresses → their Stage 1 replacements */}
         <Route path="/auth/sign-up/researcher/*" element={<RedirectWithQuery to="/auth/sign-up/researcher" />} />
         <Route path="/auth/login/researcher" element={<RedirectWithQuery to="/sign-in" add={{ intent: "researcher" }} />} />
@@ -221,6 +230,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </div>
   );
 }

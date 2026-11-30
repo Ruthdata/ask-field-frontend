@@ -16,6 +16,8 @@ export default function SiteFooter() {
             <Link to={ROUTES.requestCountry}>Request a country</Link>
             <Link to={ROUTES.foundingLabs}>Founding labs</Link>
             <a href="/#faq">Help</a>
+            <Link to={ROUTES.privacy}>Privacy</Link>
+            <Link to={ROUTES.terms}>Terms</Link>
           </nav>
           <ul className="social" aria-label="joinStudy on social media">
             {SOCIAL.map((s) => (
@@ -29,7 +31,7 @@ export default function SiteFooter() {
           <a className="mail" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>
-          <span>© {new Date().getFullYear()} joinStudy</span>
+          <span>© {new Date().getFullYear()} joinStudy Inc.</span>
         </div>
       </footer>
     </div>

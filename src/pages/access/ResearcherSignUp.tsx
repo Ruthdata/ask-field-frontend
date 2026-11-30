@@ -152,7 +152,7 @@ export default function ResearcherSignUp() {
         </button>
 
         <p className="fine">
-          By creating an account you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
+          By creating an account you agree to our <Link to="/terms#researchers">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
         </p>
         <p className="switch">
           Want to take part in studies instead? <Link to="/participate">Join as a participant</Link>

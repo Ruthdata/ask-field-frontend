@@ -12,6 +12,7 @@ export const SOCIAL = [
   { name: "X", url: "https://x.com/JoinStudy1" },
   { name: "TikTok", url: "https://www.tiktok.com/@joinstudy.io" },
   { name: "Facebook", url: "https://www.facebook.com/share/19ugiUHpXy/" },
+  { name: "YouTube", url: "https://www.youtube.com/@joinStudy" },
 ] as const;
 
 export const ROUTES = {
@@ -22,6 +23,9 @@ export const ROUTES = {
   foundingLabs: "/founding-labs",
   requestCountry: "/request-a-country",
   aiPilot: "/ai-pilot",
+  terms: "/terms",
+  participantTerms: "/terms#participants",
+  privacy: "/privacy",
 };
 
 /**

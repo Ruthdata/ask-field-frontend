@@ -120,7 +120,7 @@ export default function ParticipantSignUp() {
           <label className="check" style={{ color: "var(--ink)" }}>
             <input id="ps-agree" type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrors((x) => ({ ...x, agree: undefined })); }} aria-invalid={!!errors.agree} aria-describedby={errors.agree ? "ps-agree-err" : undefined} />
             <span>
-              I'm 18 or older, and I agree to the <Link to="/terms" target="_blank">Participant Terms</Link> and <Link to="/privacy" target="_blank">Privacy Policy</Link>.
+              I'm 18 or older, and I agree to the <Link to="/terms#participants" target="_blank">Participant Terms</Link> and <Link to="/privacy" target="_blank">Privacy Policy</Link>.
             </span>
           </label>
           {errors.agree && <span className="err" id="ps-agree-err" style={{ fontSize: 14, color: "#c2410c" }}>{errors.agree}</span>}

@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard/
+Disallow: /settings/
+Disallow: /participate/
+Disallow: /auth/email-sent
+Disallow: /auth/verify-email
+Disallow: /auth/researcher/
+Disallow: /auth/recover-password
+Disallow: /auth/reset-password
+Disallow: /auth/change-password
+Disallow: /reset-password
+Disallow: /complete-survey
+Disallow: /researcher-pending
+Disallow: /done/
+Disallow: /join/
+Disallow: /r/
+
+Sitemap: https://joinstudy.io/sitemap.xml

@@ -1,9 +1,51 @@
 {
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/__/auth/:path*",
-      "destination": "https://firebaseapp.com*"
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.joinstudy.io"
+        }
+      ],
+      "destination": "https://joinstudy.io/:path",
+      "permanent": true
     },
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "joinstudy.co"
+        }
+      ],
+      "destination": "https://joinstudy.io/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.joinstudy.co"
+        }
+      ],
+      "destination": "https://joinstudy.io/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ask-field-frontend.vercel.app"
+        }
+      ],
+      "destination": "https://joinstudy.io/:path",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
     {
       "source": "/(.*)",
       "destination": "/"

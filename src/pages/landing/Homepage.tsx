@@ -38,7 +38,7 @@ export default function Homepage() {
                   {Array.from({ length: 100 }, (_, i) => <i key={i} className={i < 11 ? 'in' : ''} />)}
                 </div>
                 <div className="ev-key"><span><i style={{ background: 'var(--lilac)' }} />represented, 11%</span><span><i style={{ background: 'var(--sun)' }} />missing, 89%</span></div>
-                <p className="cite">Thalmayer, Toscanelli &amp; Arnett (2021), <a href="https://doi.org/10.1037/amp0000622">American Psychologist 76(1)</a></p>
+                <p className="cite">Thalmayer, Toscanelli &amp; Arnett (2021), American Psychologist 76(1)</p>
               </div>
             </div>
           </section>

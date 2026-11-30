@@ -57,7 +57,7 @@ const baseQueryWithInterceptor: BaseQueryFn<
 
   // 1. Check if the request failed with 401 (Unauthorized)
   if (result.error && result.error.status === 401) {
-    const errorData = result.error.data as any;
+    const errorData: unknown = result.error.data;
     const errorName = getJwtErrorName(errorData);
 
     if (errorName === "JsonWebTokenError") {

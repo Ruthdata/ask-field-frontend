@@ -34,6 +34,8 @@ export default function SurveyThankYouPage() {
 
     if (!verifySurveyId) {
       if (surveyId || token || responseId) {
+        // One-off message from the address and this tab's storage, read once when the page opens.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSubmissionMessage(
           "Your response was received, but we could not find the survey to submit for review.",
         );

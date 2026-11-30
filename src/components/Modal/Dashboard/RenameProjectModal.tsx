@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Props = {
   open: boolean;
@@ -17,12 +17,12 @@ const RenameProjectModal = ({
   onSubmit,
 }: Props) => {
   const [value, setValue] = useState(title);
-
-  useEffect(() => {
-    if (open) {
-      setValue(title);
-    }
-  }, [open, title]);
+  // Reset the field to the current title each time the dialog opens (done while rendering, not in an effect).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setValue(title);
+  }
 
   if (!open) return null;
 

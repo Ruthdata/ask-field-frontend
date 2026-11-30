@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { readProblem } from "@/lib/session";
-import { useGetPayoutMethodQuery, useSavePayoutMethodMutation, type MethodOption, type PayoutMethod as Method } from "@/redux/api/moneyApi";
+import { useGetPayoutMethodQuery, useSavePayoutMethodMutation, type MethodOption, type PayoutMethod as Method } from "../../../redux/api/moneyApi";
 import { DISPLAY } from "../studies/studyText";
 import { methodName } from "./methodText";
 
 /** Participant canvas 6.2: where to send their money (Nigerian banks at first). Checked by Flutterwave; the name must be theirs. */
 export default function PayoutMethod() {
-  const { data, isLoading } = useGetPayoutMethodQuery(undefined, { refetchOnMountOrArgChange: true });
+  const { data, isLoading, refetch } = useGetPayoutMethodQuery(undefined, { refetchOnMountOrArgChange: true });
   const v = data?.data;
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 text-[#120e22]">
@@ -27,7 +27,13 @@ export default function PayoutMethod() {
           Payouts to {v.country} are coming soon. Your balance is safe and keeps growing until then.
         </p>
       )}
-      {v && v.options.length > 0 && <Form options={v.options} />}
+      {v?.banksUnavailable && (
+        <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-[#fff4ed] px-4 py-3 text-[14.5px] leading-snug text-[#7c2d12]">
+          <span>We can't load the list of banks right now. We've been told and are fixing it. Your balance is safe; please try again later.</span>
+          <button type="button" onClick={() => refetch()} className="self-start font-semibold underline">Try again</button>
+        </div>
+      )}
+      {v && v.options.length > 0 && !v.banksUnavailable && <Form options={v.options} />}
     </div>
   );
 }

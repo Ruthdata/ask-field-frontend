@@ -181,7 +181,7 @@ export const authApi = apiSlice.injectEndpoints({
       providesTags: ["Users"],
       // providesTags: "users"
     }),
-    sendOtp: builder.mutation<ApiSuccess<{}>, { email: string }>({
+    sendOtp: builder.mutation<ApiSuccess<Record<string, never>>, { email: string }>({
       query: (body) => {
         return {
           url: "/participants/auth/send-otp",

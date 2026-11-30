@@ -13,6 +13,25 @@ import { store } from './redux/store';
 import { FormProvider } from '@context/FormContext';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
+// Error tracking (sentry.io), only when VITE_SENTRY_DSN is set, and loaded after the page so it never slows it down.
+// No personal details, form inputs or addresses with tokens are sent.
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+if (sentryDsn) {
+  void import('@sentry/react').then((Sentry) =>
+    Sentry.init({
+      dsn: sentryDsn,
+      environment: import.meta.env.MODE,
+      sendDefaultPii: false,
+      tracesSampleRate: 0,
+      beforeSend(event) {
+        if (event.request?.url) event.request.url = event.request.url.split('?')[0];
+        delete event.user;
+        return event;
+      },
+    })
+  );
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
 <React.StrictMode>
     <BrowserRouter>
