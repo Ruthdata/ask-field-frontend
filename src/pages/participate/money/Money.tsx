@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { formatMoney } from "@/lib/study";
+import { CURRENCY_NAME, aboutLocal, formatMoney } from "@/lib/study";
 import { downloadStatement, useGetMoneyQuery, type MoneyView } from "@/redux/api/moneyApi";
 import { DISPLAY } from "../studies/studyText";
 import { methodName, payoutDay } from "./methodText";
@@ -44,7 +44,7 @@ function Body({ m }: { m: MoneyView }) {
         : held
           ? held
           : below
-            ? `Paid out from ${formatMoney(m.minPayout, cur)}. ${formatMoney(m.minPayout - m.ready, cur)} to go.`
+            ? `Paid out from ${formatMoney(m.minPayout, cur)}${aboutLocal(m.minPayout, m.localCurrency, m.localRate) ? ` (${aboutLocal(m.minPayout, m.localCurrency, m.localRate)})` : ""}. ${formatMoney(m.minPayout - m.ready, cur)} to go.`
             : m.ready > 0
               ? m.automatic
                 ? `Goes to your ${methodName(m.method)} automatically on ${when}, 8 pm UTC.`
@@ -63,6 +63,9 @@ function Body({ m }: { m: MoneyView }) {
       <section aria-labelledby="h-ready" className="flex flex-col gap-1.5 rounded-[22px] bg-[#120e22] p-5 text-white">
         <h2 id="h-ready" className="m-0 text-[14px] font-normal text-[#bdb6de]">{m.automatic ? "Ready for the next payout" : "Ready to cash out"}</h2>
         <b style={DISPLAY} className="text-[44px] leading-none text-[#f0c93a]">{formatMoney(m.ready, cur)}</b>
+        {aboutLocal(m.ready, m.localCurrency, m.localRate) && (
+          <span className="text-[15px] text-[#ece9fa]">{aboutLocal(m.ready, m.localCurrency, m.localRate)} at today's rate</span>
+        )}
         <span className="text-[14px] text-[#bdb6de]">{note}</span>
         {!m.payoutsOpen ? null : !m.method ? (
           <Link to="/dashboard/participant/earnings/method" className="mt-2.5 flex h-[50px] items-center justify-center rounded-full bg-[#f0c93a] font-semibold text-[#251d00] no-underline">Add your bank account</Link>
@@ -128,7 +131,7 @@ function Body({ m }: { m: MoneyView }) {
         {!m.payoutsOpen
           ? <>Studies pay in US dollars. Payouts open in Nigeria first; your balance waits safely until {m.country} is added.</>
           : m.automatic
-            ? <>Studies pay in US dollars. Every Friday at 8 pm UTC (9 pm in Lagos) your whole approved balance, from {formatMoney(m.minPayout, cur)}, goes to your bank in your own currency at that day's rate. joinStudy doesn't charge you for it.</>
+            ? <>Studies pay in US dollars. Every Friday at 8 pm UTC (9 pm in Lagos) your whole approved balance, from {formatMoney(m.minPayout, cur)}{aboutLocal(m.minPayout, m.localCurrency, m.localRate) ? ` (${aboutLocal(m.minPayout, m.localCurrency, m.localRate)})` : ""}, goes to your bank in {(m.localCurrency && CURRENCY_NAME[m.localCurrency]) || "your own currency"} at that day's rate. joinStudy doesn't charge you for it.</>
             : <>Studies pay in US dollars. You cash out in your own currency, from {formatMoney(m.minPayout, cur)}. joinStudy doesn't charge you to cash out.</>}
       </p>
     </>

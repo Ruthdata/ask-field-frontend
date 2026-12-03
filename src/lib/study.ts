@@ -72,6 +72,20 @@ export function formatMoney(amount: number, currency = "USD") {
   }
 }
 
+/** "naira", "cedis", "shillings": how participants are paid out (Participant Stage 6). */
+export const CURRENCY_NAME: Record<string, string> = { NGN: "naira", GHS: "cedis", KES: "shillings" };
+
+/** "about ₦7,750": a US-dollar amount in the person's own currency at today's rate (whole units; an estimate). */
+export function aboutLocal(usd: number, localCurrency?: string | null, localRate?: number | null) {
+  if (!localCurrency || !localRate || !(usd > 0)) return "";
+  try {
+    const v = new Intl.NumberFormat("en-US", { style: "currency", currency: localCurrency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(Math.floor(usd * localRate));
+    return `about ${v}`;
+  } catch {
+    return "";
+  }
+}
+
 export const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
 /**

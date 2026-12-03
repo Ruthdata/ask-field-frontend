@@ -101,7 +101,7 @@ export interface ParticipantHome {
   inProgress: { id: string; title: string; pay: number; currency: string; startedAt: string; heldUntil: string | null; expired: boolean; books: boolean }[];
   doneCount: number;
   alerts: { email: boolean };
-  money: { currency: string; waiting: number; ready: number; minPayout: number; automatic?: boolean };
+  money: { currency: string; waiting: number; ready: number; minPayout: number; automatic?: boolean; localCurrency?: string | null; localRate?: number | null; payoutsOpen?: boolean };
   /** Refer a friend: their place in the queue while waiting. */
   waitlist?: { status: "waiting"; country: string; position: number; total: number; score: number; since: string } | null;
 }

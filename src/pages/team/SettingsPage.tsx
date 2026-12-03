@@ -233,10 +233,26 @@ function Close() {
   return (
     <section className="ja-card" aria-labelledby="close-h" style={{ gap: 10, borderColor: "#f3c4bf" }}>
       <h2 id="close-h" className="ja-h3">Close your account</h2>
-      {c && !c.canClose ? (
-        <span className="ja-muted">You can't close it yet: {c.reasons.join("; ")}.</span>
-      ) : (
-        <span className="ja-muted">Your studies and statements are kept for 7 years for finance records. Your name and email are removed.{c && c.credit > 0 ? ` Your ${formatMoney(c.credit, cur)} credit is refunded within 14 days.` : ""}</span>
+      <span className="ja-muted">
+        Nothing of yours stays live: close your live studies first (people already taking part get 2 hours to finish, and their work is reviewed and paid).
+        Then your name, email and {c?.draftsToDelete ? `${c.draftsToDelete} unpaid ${c.draftsToDelete === 1 ? "draft" : "drafts"}` : "unpaid drafts"} are deleted.
+        Statements of finished studies are kept for 7 years for finance records, without your name.
+        {c && c.credit > 0 ? ` Your ${formatMoney(c.credit, cur)} credit is refunded within 14 days.` : ""}
+      </span>
+      {c && !c.canClose && (
+        <div className="jr-error" role="status" style={{ display: "grid", gap: 6 }}>
+          <span>Before you can close it:</span>
+          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>
+            {c.reasons.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+          {!!c.studies?.length && (
+            <span>
+              Open: {c.studies.map((s, i) => (
+                <span key={s.id}>{i > 0 && ", "}<Link to={`/dashboard/researcher/studies/${s.id}`}>{s.title}</Link></span>
+              ))}
+            </span>
+          )}
+        </div>
       )}
       {!open ? (
         <button type="button" className="jr-btn danger" style={{ alignSelf: "flex-start" }} disabled={!c?.canClose} onClick={() => setOpen(true)}>Close account…</button>

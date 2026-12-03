@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { formatMoney } from "@/lib/study";
+import { CURRENCY_NAME, aboutLocal, formatMoney } from "@/lib/study";
 import MyBookings from "@/pages/participant/MyBookings";
 import { useGetParticipantHomeQuery, useSetStudyEmailsMutation, useUnhideStudyMutation, type ParticipantHome, type StudyCard } from "@/redux/api/participantApi";
 import { DeclineSheet, HiddenToast, StudyCardView } from "./parts";
@@ -240,20 +240,33 @@ function Money({ h }: { h: ParticipantHome }) {
         <div className="flex flex-col gap-1 rounded-[14px] bg-[#f6f5fa] p-3">
           <span className="text-[13px] text-[#646080]">Waiting for approval</span>
           <b style={DISPLAY} className="text-[24px]">{formatMoney(m.waiting, m.currency)}</b>
+          {aboutLocal(m.waiting, m.localCurrency, m.localRate) && <span className="text-[12.5px] text-[#646080]">{aboutLocal(m.waiting, m.localCurrency, m.localRate)}</span>}
         </div>
         <div className="flex flex-col gap-1 rounded-[14px] bg-[#f6f5fa] p-3">
           <span className="text-[13px] text-[#646080]">{m.automatic ? "Ready for Friday's payout" : "Ready to cash out"}</span>
           <b style={DISPLAY} className="text-[24px]">{formatMoney(m.ready, m.currency)}</b>
+          {aboutLocal(m.ready, m.localCurrency, m.localRate) && <span className="text-[12.5px] text-[#646080]">{aboutLocal(m.ready, m.localCurrency, m.localRate)}</span>}
         </div>
       </div>
       <span className="text-[13.5px] text-[#646080]">
-        {m.currency === "USD" ? "Paid in US dollars. " : ""}
-        {m.automatic
-          ? `Sent to your bank automatically every Friday, 8 pm UTC, from ${formatMoney(m.minPayout, m.currency)}.`
-          : `You cash out in your own currency from ${formatMoney(m.minPayout, m.currency)}.`}
+        {payoutLine(m)}
       </span>
     </section>
   );
+}
+
+/**
+ * "Studies pay in US dollars. Sent to your bank in naira every Friday, 8 pm UTC, once you have $5 (about ₦7,750)."
+ * The minimum is shown in dollars with today's local estimate; payouts go out in the person's own currency.
+ */
+function payoutLine(m: ParticipantHome["money"]) {
+  const name = (m.localCurrency && CURRENCY_NAME[m.localCurrency]) || "your own currency";
+  const local = aboutLocal(m.minPayout, m.localCurrency, m.localRate);
+  const min = `${formatMoney(m.minPayout, m.currency)}${local ? ` (${local})` : ""}`;
+  if (m.payoutsOpen === false) return `Studies pay in US dollars. Payouts in ${name} open in your country soon; your balance waits safely until then.`;
+  return m.automatic
+    ? `Studies pay in US dollars. Sent to your bank in ${name} every Friday, 8 pm UTC, once you have ${min}.`
+    : `Studies pay in US dollars. You cash out in ${name}, from ${min}.`;
 }
 
 /** "Place held for 42 min more" (Participant Stage 4). */

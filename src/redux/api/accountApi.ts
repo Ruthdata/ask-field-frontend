@@ -23,7 +23,16 @@ export interface AccountSettings {
   emailPrefs: EmailPrefs;
   organization: { name: string; type: string; country: string; verification: string };
 }
-export interface CloseCheck { canClose: boolean; reasons: string[]; credit: number }
+export interface CloseCheck {
+  canClose: boolean;
+  reasons: string[];
+  credit: number;
+  /** Live studies and paid-but-unpublished studies that must be closed or cancelled first. */
+  studies?: { id: string; title: string }[];
+  /** Unpaid drafts, deleted when the account closes. */
+  draftsToDelete?: number;
+}
+export type ResearcherHelpTopic = "account" | "money" | "verification" | "study" | "other";
 export type BillingDetails = Receipt & { saved: boolean };
 
 export const accountApi = apiSlice.injectEndpoints({
@@ -46,6 +55,8 @@ export const accountApi = apiSlice.injectEndpoints({
     setEmailPrefs: b.mutation<ApiSuccess<AccountSettings>, Partial<EmailPrefs>>({ query: (body) => ({ url: `/researchers/me/email-prefs`, method: "PUT", body }), invalidatesTags: ["Account"] }),
     getCloseCheck: b.query<ApiSuccess<CloseCheck>, void>({ query: () => `/researchers/me/close`, providesTags: ["Account"] }),
     closeAccount: b.mutation<ApiSuccess<{ closed: boolean }>, { confirm: string; password?: string }>({ query: (body) => ({ url: `/researchers/me/close`, method: "POST", body }) }),
+    /** Help from the researcher dashboard: a message to the joinStudy team, answered by email. */
+    sendResearcherHelp: b.mutation<ApiSuccess<{ reference: string; answerWithinDays: number }>, { topic: ResearcherHelpTopic; message: string }>({ query: (body) => ({ url: `/researchers/me/help`, method: "POST", body }) }),
 
     getBilling: b.query<ApiSuccess<BillingDetails>, void>({ query: () => `/researchers/me/billing`, providesTags: ["Account"] }),
     saveBilling: b.mutation<ApiSuccess<BillingDetails>, Receipt>({ query: (body) => ({ url: `/researchers/me/billing`, method: "PUT", body }), invalidatesTags: ["Account"] }),
@@ -70,6 +81,7 @@ export const {
   useSetEmailPrefsMutation,
   useGetCloseCheckQuery,
   useCloseAccountMutation,
+  useSendResearcherHelpMutation,
   useGetBillingQuery,
   useSaveBillingMutation,
 } = accountApi;

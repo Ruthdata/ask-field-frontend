@@ -35,6 +35,8 @@ export interface MoneyView {
   payoutsOpen: boolean;
   country: string;
   localCurrency: string | null;
+  /** Today's rate from US dollars to localCurrency (for "about ₦7,750"); null if it can't be read right now. */
+  localRate: number | null;
   method: SavedMethod | null;
   holdUntil: string | null;
   /** When the next weekly payout goes out. */
