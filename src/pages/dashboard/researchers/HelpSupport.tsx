@@ -1,8 +1,9 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { readProblem } from "@/lib/session";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { useSendResearcherHelpMutation, type ResearcherHelpTopic } from "@/redux/api/accountApi";
+import { RESEARCHER_HELP, plainText } from "@/content/help";
+import Rich from "@/content/Rich";
 import "@/styles/app.css";
 import "@/styles/run.css";
 
@@ -11,42 +12,11 @@ import "@/styles/run.css";
  * within 1 working day. No live chat: we don't staff one, so we don't offer one.
  */
 type QA = { group: string; q: string; text: string; a: ReactNode };
-const R = "/dashboard/researcher";
-const qa = (group: string, q: string, text: string, a?: ReactNode): QA => ({ group, q, text, a: a ?? text });
 
-const ANSWERS: QA[] = [
-  qa("Studies", "How do I create and publish a study?",
-    "Click New study, choose a method and fill in the four steps: basics, who you need, setup and pay. Check everything once, then pay. A paid study waits as a draft until you click Publish now, unless you chose to publish it as soon as the payment arrives.",
-    <>Click <Link className="ja-link" to={`${R}/new`}>New study</Link>, choose a method and fill in the four steps: basics, who you need, setup and pay. Check everything once, then pay. A paid study waits as a draft until you click <b>Publish now</b>, unless you chose to publish it as soon as the payment arrives.</>),
-  qa("Studies", "Who sees my study?",
-    "Only participants who fit your audience (country, age and the profile filters you choose) and who answer your screening questions the right way. Each person can take a study once."),
-  qa("Studies", "How are participants verified?",
-    "Every participant is verified once, before their first study. In Nigeria their NIN is checked with NIMC, with a live selfie only if something doesn't match. Elsewhere they show an ID and take a live selfie. One person, one account."),
-  qa("Studies", "How do I close a study early or add places?",
-    "Open the study from Studies and use Close early or Add places. Closing early stops new people joining; people already taking part get 2 hours to finish and are paid for approved work. Unused money comes back to you."),
-  qa("Payments", "How do I pay?",
-    "By card on Flutterwave's secure page, or by invoice and bank transfer for universities and companies. You pay participant pay plus our fee before a study goes live."),
-  qa("Payments", "What is the fee, and is there an academic rate?",
-    "The fee is a percentage of participant pay, shown on the pricing page and at checkout. Verified universities, research institutes, non-profits and government teams pay the lower academic rate."),
-  qa("Payments", "How do refunds and unused money work?",
-    "Cancel a paid study before publishing it and everything comes back. When a study closes, unused participant pay comes back too. Card payments go back to the card; invoice payments and credit come back as joinStudy credit. Receipts and invoices are in Payments.",
-    <>Cancel a paid study before publishing it and everything comes back. When a study closes, unused participant pay comes back too. Card payments go back to the card; invoice payments and credit come back as joinStudy credit. Receipts and invoices are in <Link className="ja-link" to={`${R}/wallet`}>Payments</Link>.</>),
-  qa("Reviewing work", "How do I approve or decline work?",
-    "Open To review. Approve good work; decline only with a clear reason (failed attention checks, no real effort, a wrong finish code). Work you don't decide on within 7 days is approved and paid automatically.",
-    <>Open <Link className="ja-link" to={`${R}/survey-actions`}>To review</Link>. Approve good work; decline only with a clear reason (failed attention checks, no real effort, a wrong finish code). Work you don't decide on within 7 days is approved and paid automatically.</>),
-  qa("Organisation verification", "How does organisation verification work?",
-    "If you signed up with a university email we recognise, you're verified at once. Otherwise confirm a work email with a 6-digit code (university domains are verified at once; other organisations are checked by our team), or share a staff or student page that shows you. We check within 1 working day and email you the result. Verified organisations pay the academic fee.",
-    <>If you signed up with a university email we recognise, you're verified at once. Otherwise, in <Link className="ja-link" to={`${R}/settings`}>Settings</Link>, confirm a work email with a 6-digit code (university domains are verified at once; other organisations are checked by our team), or share a staff or student page that shows you. We check within 1 working day and email you the result. Verified organisations pay the academic fee.</>),
-  qa("Account", "How do I add my team?",
-    "Open Team and invite people by email with a role: admin, researcher or viewer. They join your workspace and see its studies.",
-    <>Open <Link className="ja-link" to={`${R}/workspace-team`}>Team</Link> and invite people by email with a role: admin, researcher or viewer. They join your workspace and see its studies.</>),
-  qa("Account", "How do I close (delete) my account?",
-    "Go to Settings, then Close your account. First close any live study (people already taking part get 2 hours to finish, and their work is reviewed and paid) and cancel any paid study you haven't published, for a refund. Closing then deletes your name, email and unpaid drafts, and nothing of yours stays live. Statements of finished studies are kept for 7 years for finance law, without your name.",
-    <>Go to <Link className="ja-link" to={`${R}/settings`}>Settings</Link>, then <b>Close your account</b>. First close any live study (people already taking part get 2 hours to finish, and their work is reviewed and paid) and cancel any paid study you haven't published, for a refund. Closing then deletes your name, email and unpaid drafts, and nothing of yours stays live. Statements of finished studies are kept for 7 years for finance law, without your name.</>),
-  qa("AI evaluation", "Can I run AI data and evaluation work?",
-    "Yes, as a managed service: our team sets up and runs each project with you. Start from the AI evaluation pilot page and we reply within 1 working day.",
-    <>Yes, as a managed service: our team sets up and runs each project with you. Start from the <Link className="ja-link" to="/ai-pilot">AI evaluation pilot</Link> page and we reply within 1 working day.</>),
-];
+// The answers live in src/content/help.ts (shared with the public page /help/researchers).
+const ANSWERS: QA[] = RESEARCHER_HELP.flatMap((g) =>
+  g.items.map((i) => ({ group: g.title, q: i.q, text: plainText(i.a), a: <Rich text={i.a} linkClass="ja-link" /> }))
+);
 
 const TOPICS: { value: ResearcherHelpTopic; label: string }[] = [
   { value: "study", label: "A study" },

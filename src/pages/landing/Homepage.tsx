@@ -108,7 +108,7 @@ export default function Homepage() {
               <div>
                 <span className="label">FAQ</span>
                 <h2 className="h2">Questions, answered.</h2>
-                <p className="sub">Anything else? Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+                <p className="sub">More in <Link to="/help">Help</Link> and the <Link to="/guides">guides</Link>, or write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
               </div>
               <div className="qa">
                 <details id="pricing"><summary>How much does a study cost?<i aria-hidden="true" /></summary><p>You set what participants earn, at or above our fair-pay floor for their country, plus a platform fee. You see the full cost before you launch, and you only pay for approved work.</p></details>

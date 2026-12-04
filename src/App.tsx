@@ -56,6 +56,19 @@ const Invite = lazy(() => import("./pages/participate/Invite"));
 const InviteLanding = lazy(() => import("./pages/access/InviteLanding"));
 const WorkspaceTeam = lazy(() => import("./pages/dashboard/researchers/WorkspaceTeam"));
 const ResearcherSupport = lazy(() => import("./pages/dashboard/researchers/HelpSupport"));
+// The joinStudy team's admin dashboard (its own sign-in by emailed code).
+const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const adminPage = (name: keyof typeof import("./pages/admin/AdminPages")) => lazy(() => import("./pages/admin/AdminPages").then((m) => ({ default: m[name] })));
+const AdminOverview = adminPage("Overview");
+const AdminOrganisations = adminPage("Organisations");
+const AdminParticipants = adminPage("Participants");
+const AdminStudies = adminPage("Studies");
+const AdminCases = adminPage("Cases");
+const AdminAppeals = adminPage("Appeals");
+const AdminPayouts = adminPage("Payouts");
+const AdminClients = adminPage("Clients");
+const AdminActivity = adminPage("Activity");
 const ResearcherMessages = lazy(() => import("./pages/dashboard/researchers/Messages"));
 const StudyPage = lazy(() => import("./pages/run/StudyPage"));
 const BookPage = lazy(() => import("./pages/participant/BookPage"));
@@ -75,6 +88,12 @@ const StartPage = lazy(() => import("./pages/access/StartPage"));
 const ResetAccess = lazy(() => import("./pages/access/ResetAccess"));
 const Privacy = lazy(() => import("./pages/legal/Legal").then((m) => ({ default: m.Privacy })));
 const Terms = lazy(() => import("./pages/legal/Legal").then((m) => ({ default: m.Terms })));
+// Public help and guides (same answers as the in-app Help; guides for what people search for).
+const HelpHome = lazy(() => import("./pages/public/HelpPages").then((m) => ({ default: m.HelpHome })));
+const ParticipantHelpPublic = lazy(() => import("./pages/public/HelpPages").then((m) => ({ default: m.ParticipantHelp })));
+const ResearcherHelpPublic = lazy(() => import("./pages/public/HelpPages").then((m) => ({ default: m.ResearcherHelp })));
+const GuidesIndex = lazy(() => import("./pages/public/Guides").then((m) => ({ default: m.GuidesIndex })));
+const GuideRoute = lazy(() => import("./pages/public/Guides").then((m) => ({ default: m.GuideRoute })));
 const SetupAbout = lazy(() => import("./pages/setup/SetupAbout"));
 const SetupVerify = lazy(() => import("./pages/setup/SetupVerify"));
 const JoinCountry = lazy(() => import("./pages/participate/JoinCountry"));
@@ -107,6 +126,11 @@ export default function App() {
           <Route path="ai-pilot" element={<AiPilot />} />
           <Route path="terms" element={<Terms />} />
           <Route path="privacy" element={<Privacy />} />
+          <Route path="help" element={<HelpHome />} />
+          <Route path="help/participants" element={<ParticipantHelpPublic />} />
+          <Route path="help/researchers" element={<ResearcherHelpPublic />} />
+          <Route path="guides" element={<GuidesIndex />} />
+          <Route path="guides/:slug" element={<GuideRoute />} />
         </Route>
         {/* Stage 1: arrive, sign up, sign in (see the "joinStudy Researcher Flow" canvas) */}
         <Route element={<PublicRoute />}>
@@ -227,6 +251,19 @@ export default function App() {
             <Route path="studies/:id" element={<StudyPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
+        </Route>
+        {/* Admin dashboard */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverview />} />
+          <Route path="organisations" element={<AdminOrganisations />} />
+          <Route path="participants" element={<AdminParticipants />} />
+          <Route path="studies" element={<AdminStudies />} />
+          <Route path="cases" element={<AdminCases />} />
+          <Route path="appeals" element={<AdminAppeals />} />
+          <Route path="payouts" element={<AdminPayouts />} />
+          <Route path="clients" element={<AdminClients />} />
+          <Route path="activity" element={<AdminActivity />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

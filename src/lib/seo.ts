@@ -1,4 +1,6 @@
 import { SOCIAL } from "./site";
+import { PARTICIPANT_HELP, RESEARCHER_HELP, plainText, type HelpGroup } from "@/content/help";
+import { GUIDES } from "@/content/guides";
 export type RobotsDirective =
   | "index, follow"
   | "noindex, follow"
@@ -200,6 +202,68 @@ export const routeSeo: Record<string, SeoConfig> = {
     robots: "index, follow",
   },
 };
+
+/** Help pages carry FAQ data and guides carry Article data, so search engines can show the answers directly. */
+function faqJsonLd(groups: HelpGroup[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: groups.flatMap((g) => g.items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: plainText(i.a) } }))),
+  };
+}
+
+Object.assign(routeSeo, {
+  "/help": {
+    title: "Help | joinStudy",
+    description: "Answers for participants and researchers: verification, payouts, studies, payments, organisation verification and closing your account.",
+    path: "/help",
+    robots: "index, follow",
+  },
+  "/help/participants": {
+    title: "Help for Participants | joinStudy",
+    description: "How joinStudy verification, Friday payouts and studies work, how to stay safe, and how to change your name, download your data or close your account.",
+    path: "/help/participants",
+    keywords: ["joinStudy payout", "joinStudy NIN verification", "delete joinStudy account", "paid surveys Nigeria"],
+    robots: "index, follow",
+    jsonLd: faqJsonLd(PARTICIPANT_HELP),
+  },
+  "/help/researchers": {
+    title: "Help for Researchers | joinStudy",
+    description: "Creating and publishing studies, paying and refunds, reviewing work, organisation verification and the academic fee, your team, and closing your account.",
+    path: "/help/researchers",
+    keywords: ["joinStudy researcher help", "recruit participants Africa", "academic fee", "delete joinStudy account"],
+    robots: "index, follow",
+    jsonLd: faqJsonLd(RESEARCHER_HELP),
+  },
+  "/guides": {
+    title: "Guides | joinStudy",
+    description: "Guides for participants and researchers: how payouts and verification work, recruiting in Nigeria, Ghana and Kenya, ethics review and fair pay.",
+    path: "/guides",
+    robots: "index, follow",
+  },
+  ...Object.fromEntries(
+    GUIDES.map((g) => [
+      `/guides/${g.slug}`,
+      {
+        title: `${g.title} | joinStudy`,
+        description: g.description,
+        path: `/guides/${g.slug}`,
+        type: "article",
+        robots: "index, follow",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: g.title,
+          description: g.description,
+          dateModified: g.updated,
+          author: { "@type": "Organization", name: SITE_NAME },
+          publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: absoluteUrl("/icon-512.png") } },
+          mainEntityOfPage: absoluteUrl(`/guides/${g.slug}`),
+        },
+      } satisfies SeoConfig,
+    ])
+  ),
+} satisfies Record<string, SeoConfig>);
 
 const privateRoutePrefixes = ["/dashboard"];
 const authNoIndexPrefixes = [

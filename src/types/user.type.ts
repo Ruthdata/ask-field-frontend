@@ -62,6 +62,11 @@ export interface InstitutionVerification {
   email?: string;
   url?: string;
   note?: string;
+  /** The official name of the university the email belongs to (shown to participants on the badge). */
+  organization?: string;
+  academicRole?: "staff" | "student";
+  supervisorName?: string;
+  supervisorEmail?: string;
 }
 
 export interface CompleteProfile {

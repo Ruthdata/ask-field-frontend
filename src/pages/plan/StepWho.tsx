@@ -124,12 +124,13 @@ export default function StepWho({ view, slug }: { view: PlanView; slug: Slug }) 
           )}
         </div>
         <Chips label="Languages they speak well (optional)" hint="Pick several to include anyone who speaks any of them." options={LANGS.map((l) => ({ value: l, label: l }))} selected={v.languages} onChange={(languages) => d.update({ languages })} error={e.languages} />
-        <Toggle
+        {/* Offered once LinkedIn sign-in is set up on the server (or already chosen on this study). */}
+        {(opts?.linkedinAvailable !== false || v.linkedinOnly) && <Toggle
           on={v.linkedinOnly}
           onChange={(linkedinOnly) => d.update({ linkedinOnly })}
           title="Only people who've connected LinkedIn"
           text="Useful for studies of professionals. It narrows your sample towards city-based, more educated people, so leave it off unless you need it."
-        />
+        />}
         <details style={{ borderTop: "1px solid var(--line-2)", paddingTop: 14 }} open={v.education !== "any" || v.employment !== "any" || v.students !== "include"}>
           <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 15.5 }}>More filters: education, work, students</summary>
           <div className="jp-row2" style={{ marginTop: 14 }}>

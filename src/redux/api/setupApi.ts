@@ -47,6 +47,10 @@ export const setupApi = apiSlice.injectEndpoints({
       query: (body) => ({ url: "/researchers/me/verification/email/confirm", method: "POST", body }),
       invalidatesTags: ["Users"],
     }),
+    setAcademicRole: b.mutation<ApiSuccess<{ user: Researcher; status: InstitutionVerification["status"] }>, { academicRole: "staff" | "student"; supervisorName?: string; supervisorEmail?: string }>({
+      query: (body) => ({ url: "/researchers/me/verification/role", method: "PUT", body }),
+      invalidatesTags: ["Users"],
+    }),
     submitStaffLink: b.mutation<ApiSuccess<{ user: Researcher; status: InstitutionVerification["status"] }>, { url: string }>({
       query: (body) => ({ url: "/researchers/me/verification/link", method: "POST", body }),
       invalidatesTags: ["Users"],
@@ -57,7 +61,7 @@ export const setupApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useSaveProfileMutation, useSendWorkEmailCodeMutation, useConfirmWorkEmailMutation, useSubmitStaffLinkMutation, useGetPricingQuery } = setupApi;
+export const { useSaveProfileMutation, useSendWorkEmailCodeMutation, useConfirmWorkEmailMutation, useSubmitStaffLinkMutation, useSetAcademicRoleMutation, useGetPricingQuery } = setupApi;
 
 export const ORG_TYPES = [
   { id: "university", label: "University or college", note: "Faculty, staff or students" },

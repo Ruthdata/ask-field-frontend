@@ -293,7 +293,7 @@ function NextStep({ s, onDecline, onStarted }: { s: StudyDetail; onDecline: () =
           <Link to="/participate/verify" className="flex h-[52px] items-center justify-center rounded-full bg-[#120e22] font-semibold text-white no-underline">
             Get verified to start
           </Link>
-          <span className="text-center text-[13.5px] leading-snug text-[#646080]">Once only: a WhatsApp code and a quick selfie, about 2 minutes. Then this study and every one after it.</span>
+          <span className="text-center text-[13.5px] leading-snug text-[#646080]">Once only: your NIN in Nigeria, or an ID and a quick selfie elsewhere, about a minute. Then this study and every one after it.</span>
         </>
       )}
       {!s.hidden && ["start", "verify", "blocked"].includes(s.state) && (

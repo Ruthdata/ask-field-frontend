@@ -44,6 +44,9 @@ export default function SettingsPage() {
               <h2 id="org-h" className="ja-h3">Organisation</h2>
               <span>{a.organization.name || "Independent researcher"}{a.organization.country ? ` · ${a.organization.country}` : ""}</span>
               <span className="ja-small">{a.organization.verification === "verified" ? "✓ Verified" : a.organization.verification === "pending" ? "Verification in progress" : "Not verified"}</span>
+              {(a.organization.verification === "none" || a.organization.verification === "rejected" || !a.organization.verification) && a.organization.name ? (
+                <Link to="/setup/verify" className="ja-link">Verify your organisation (academic fee)</Link>
+              ) : null}
               <Link to="/setup" className="ja-link">Edit organisation details</Link>
             </section>
             <Close />

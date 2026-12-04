@@ -219,7 +219,7 @@ function VerifyCta({ h }: { h: ParticipantHome }) {
     <div className="flex flex-col gap-2.5 rounded-[20px] border-[1.5px] border-[#f0c93a] bg-[#fff8dc] px-[18px] py-4">
       <b className="text-[16px]">{n === 1 ? "1 study fits you" : `${n} studies fit you`}{pay}</b>
       <span className="text-[14.5px] leading-snug text-[#4b4664]">
-        Look through {n === 1 ? "it" : "them"} below. To start one, get verified once: a WhatsApp code and a quick selfie. It doesn't commit you to anything.
+        Look through {n === 1 ? "it" : "them"} below. To start one, get verified once: in Nigeria you just type your NIN; elsewhere it's an ID and a quick selfie. It doesn't commit you to anything.
       </span>
       <Link to="/participate/verify" className="flex h-11 items-center self-start rounded-full bg-[#120e22] px-[18px] font-semibold text-white no-underline">
         Get verified

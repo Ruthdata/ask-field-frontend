@@ -26,6 +26,8 @@ export const ROUTES = {
   terms: "/terms",
   participantTerms: "/terms#participants",
   privacy: "/privacy",
+  help: "/help",
+  guides: "/guides",
 };
 
 /**

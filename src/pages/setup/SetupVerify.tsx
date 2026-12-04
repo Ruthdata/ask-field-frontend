@@ -4,7 +4,7 @@ import { CardPage } from "@components/auth/AuthShell";
 import TextField from "@components/auth/TextField";
 import SetupHeader from "./SetupHeader";
 import { useGetResearcherQuery } from "@/redux/api/slices/userSlice";
-import { VERIFIABLE, useConfirmWorkEmailMutation, useGetPricingQuery, useSendWorkEmailCodeMutation, useSubmitStaffLinkMutation } from "@/redux/api/setupApi";
+import { VERIFIABLE, useConfirmWorkEmailMutation, useGetPricingQuery, useSendWorkEmailCodeMutation, useSetAcademicRoleMutation, useSubmitStaffLinkMutation } from "@/redux/api/setupApi";
 import { EMAIL_RE, readProblem } from "@/lib/session";
 
 const GAP = 60;
@@ -16,7 +16,10 @@ const Tick = () => (
   </svg>
 );
 
-/** Canvas 2.2: optional. A recognised university email is verified already; otherwise a work-email code or a staff page. */
+/**
+ * Canvas 2.2: optional. A university email that fits the organisation is verified already; otherwise a work-email code
+ * or a staff page. Students verify too, naming a supervisor at the same university (who we let know).
+ */
 export default function SetupVerify() {
   const { data, isLoading, isFetching } = useGetResearcherQuery();
   const me = data?.data;
@@ -31,6 +34,10 @@ export default function SetupVerify() {
   const [send, { isLoading: sending }] = useSendWorkEmailCodeMutation();
   const [confirm, { isLoading: confirming }] = useConfirmWorkEmailMutation();
   const [submitLink, { isLoading: linking }] = useSubmitStaffLinkMutation();
+  const [saveRole, { isLoading: savingRole }] = useSetAcademicRoleMutation();
+  const [roleChoice, setRoleChoice] = useState<"staff" | "student" | null>(null);
+  const [supName, setSupName] = useState("");
+  const [supEmail, setSupEmail] = useState("");
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -50,6 +57,34 @@ export default function SetupVerify() {
   if (!VERIFIABLE.includes(me.organizationType)) return <Navigate to="/dashboard/researcher" replace />;
 
   const status = me.institutionVerification?.status ?? "none";
+  const academic = me.organizationType === "university" || me.organizationType === "institute";
+  const savedRole = me.institutionVerification?.academicRole ?? (/student/i.test(me.role || "") ? "student" : "staff");
+  const role = roleChoice ?? savedRole;
+  // A student shows where they work only after naming a supervisor.
+  const needsSupervisor = academic && role === "student" && !me.institutionVerification?.supervisorEmail;
+
+  const pickRole = async (r: "staff" | "student") => {
+    setRoleChoice(r);
+    setError("");
+    if (r === "staff" && savedRole !== "staff") {
+      try {
+        await saveRole({ academicRole: "staff" }).unwrap();
+      } catch (err) {
+        setError(readProblem(err).message);
+      }
+    }
+  };
+  const sendSupervisor = async (e: FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (!supName.trim()) return setError("Add your supervisor's name.");
+    if (!EMAIL_RE.test(supEmail.trim())) return setError("Add your supervisor's university email.");
+    try {
+      await saveRole({ academicRole: "student", supervisorName: supName.trim(), supervisorEmail: supEmail.trim() }).unwrap();
+    } catch (err) {
+      setError(readProblem(err).message);
+    }
+  };
 
   const sendCode = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -122,8 +157,9 @@ export default function SetupVerify() {
               <b>You're verified</b>
               <span>
                 {me.institutionVerification?.method === "sign-in-email"
-                  ? `${me.email} is a recognised university email, so there's nothing more to do.`
+                  ? `${me.email} is a ${me.institutionVerification?.organization || "recognised university"} email, so there's nothing more to do.`
                   : "Thanks. Your badge and the academic fee are on."}
+                {me.institutionVerification?.academicRole === "student" && me.institutionVerification?.supervisorEmail ? ` We've let ${me.institutionVerification.supervisorName || "your supervisor"} know.` : ""}
               </span>
             </div>
           </div>
@@ -135,7 +171,7 @@ export default function SetupVerify() {
         <>
           <div className="alert plain" role="status">
             <b>Sent for review</b>
-            <span>We'll check it and email you within 2 working days. You can build and launch studies in the meantime.</span>
+            <span>We'll check it and email you within 1 working day. You can build and launch studies in the meantime.</span>
           </div>
           {dashboard}
         </>
@@ -148,6 +184,35 @@ export default function SetupVerify() {
               <span>We couldn't verify your last request{me.institutionVerification?.note ? `: ${me.institutionVerification.note}` : "."} Try another way.</span>
             </div>
           )}
+          {academic && (
+            <div style={{ display: "grid", gap: 10 }}>
+              <span style={{ fontWeight: 600 }} id="vf-role">Are you staff or a student at {me.organizationName || "your institution"}?</span>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }} role="radiogroup" aria-labelledby="vf-role">
+                <button type="button" role="radio" aria-checked={role === "staff"} className="opt-card" disabled={savingRole} onClick={() => pickRole("staff")}>
+                  <b>Staff</b>
+                  <span>Faculty, researchers, postdocs</span>
+                </button>
+                <button type="button" role="radio" aria-checked={role === "student"} className="opt-card" disabled={savingRole} onClick={() => pickRole("student")}>
+                  <b>Student</b>
+                  <span>With a supervisor</span>
+                </button>
+              </div>
+              {role === "student" && (
+                me.institutionVerification?.supervisorEmail ? (
+                  <span style={{ fontSize: 14.5, color: "var(--mute)" }}>Supervisor: {me.institutionVerification.supervisorName} ({me.institutionVerification.supervisorEmail}). We'll let them know once you're verified.</span>
+                ) : (
+                  <form onSubmit={sendSupervisor} noValidate style={{ display: "grid", gap: 10 }}>
+                    <span style={{ fontSize: 14.5, color: "var(--mute)" }}>Students get the academic fee too, with a supervisor at the same university. We'll email them to let them know.</span>
+                    <TextField id="vf-sup-name" label="Supervisor's name" value={supName} onChange={setSupName} autoComplete="off" />
+                    <TextField id="vf-sup-email" label="Supervisor's university email" type="email" value={supEmail} onChange={setSupEmail} autoComplete="off" placeholder="name@university.edu.ng" />
+                    <button type="submit" className="btn btn-ink" disabled={savingRole}>{savingRole ? "Saving…" : "Save and continue"}</button>
+                  </form>
+                )
+              )}
+            </div>
+          )}
+
+          {!needsSupervisor && <>
           <p className="lede" style={{ fontSize: 16 }}>We couldn't tell from your sign-in email. Choose one way to show where you work:</p>
 
           <div style={{ display: "grid", gap: 10 }} role="radiogroup" aria-label="How to verify">
@@ -176,7 +241,7 @@ export default function SetupVerify() {
 
             <button type="button" role="radio" aria-checked={way === "link"} className="opt-card" onClick={() => { setWay("link"); setError(""); }}>
               <b>Share a staff or student page</b>
-              <span>A page on your institution's website that shows your name. We check it within 2 working days.</span>
+              <span>A page on your institution's website that shows your name. We check it within 1 working day.</span>
             </button>
             {way === "link" && (
               <form className="inline-form" onSubmit={sendLink} noValidate>
@@ -185,6 +250,7 @@ export default function SetupVerify() {
               </form>
             )}
           </div>
+          </>}
 
           {error && <div className="alert warn" role="alert"><span>{error}</span></div>}
 

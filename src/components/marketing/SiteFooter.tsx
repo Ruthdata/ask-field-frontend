@@ -15,7 +15,8 @@ export default function SiteFooter() {
             <a href="/#pricing">Pricing</a>
             <Link to={ROUTES.requestCountry}>Request a country</Link>
             <Link to={ROUTES.foundingLabs}>Founding labs</Link>
-            <a href="/#faq">Help</a>
+            <Link to={ROUTES.help}>Help</Link>
+            <Link to={ROUTES.guides}>Guides</Link>
             <Link to={ROUTES.privacy}>Privacy</Link>
             <Link to={ROUTES.terms}>Terms</Link>
           </nav>

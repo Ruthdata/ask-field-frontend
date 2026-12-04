@@ -50,7 +50,7 @@ export const planApi = apiSlice.injectEndpoints({
       providesTags: (_r, _e, id) => [{ type: "Surveys", id }],
     }),
     // Participant Stage 2: the countries, places and languages participants can answer.
-    getParticipantOptions: b.query<ApiSuccess<{ countries: string[]; regions: Record<string, { label: string; list: string[] }>; languages: Record<string, string[]>; genders: { value: string; label: string }[] }>, void>({
+    getParticipantOptions: b.query<ApiSuccess<{ countries: string[]; regions: Record<string, { label: string; list: string[] }>; languages: Record<string, string[]>; genders: { value: string; label: string }[]; linkedinAvailable?: boolean }>, void>({
       query: () => "/participant-options",
     }),
     getMatchCount: b.query<ApiSuccess<{ count: number; total: number }>, { id: string; v: number }>({

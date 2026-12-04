@@ -62,7 +62,7 @@ export interface ParticipantProfile {
   complete: boolean;
   locked: boolean;
   verification: VerificationStatus;
-  linkedin: { connected: boolean; connectedAt: string | null; nameMatches: boolean | null; testMode: boolean };
+  linkedin: { connected: boolean; connectedAt: string | null; nameMatches: boolean | null; testMode: boolean; /** false until LinkedIn sign-in is set up on the live server */ available?: boolean };
   options: { regionLabel: string; regions: string[]; languages: string[]; genders: Option[]; education: Option[]; work: Option[]; devices: Option[] };
 }
 
@@ -85,11 +85,11 @@ export interface StudyCard {
   closesAt: string | null;
   books: boolean;
   devices: string[];
-  /** badges: "founding-lab" and "trusted-researcher" (Refer a friend). */
+  /** badges: "verified-university" / "verified-organisation" (organisation shows the official name), and Refer a friend's. */
   researcher: { name: string; organization: string; badges?: ResearcherBadge[] } | null;
   publishedAt: string | null;
 }
-export type ResearcherBadge = "founding-lab" | "trusted-researcher";
+export type ResearcherBadge = "founding-lab" | "trusted-researcher" | "verified-university" | "verified-organisation";
 export interface ParticipantHome {
   firstName: string;
   situation: HomeSituation;

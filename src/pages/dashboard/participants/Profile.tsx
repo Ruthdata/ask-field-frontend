@@ -123,7 +123,8 @@ function Trust({ p }: { p: ParticipantProfile }) {
             </span>
           )}
         </li>
-        <li className="flex items-start gap-3">
+        {/* LinkedIn shows once it's set up on the server; someone already connected still sees it. */}
+        {(p.linkedin.available !== false || p.linkedin.connected) && <li className="flex items-start gap-3">
           <Dot done={p.linkedin.connected} dashed />
           {p.linkedin.connected ? (
             <span className="flex flex-col gap-1">
@@ -140,7 +141,7 @@ function Trust({ p }: { p: ParticipantProfile }) {
               {p.linkedin.testMode && <span className="text-[12.5px] text-[#bdb6de]">Test mode: connects without visiting LinkedIn.</span>}
             </span>
           )}
-        </li>
+        </li>}
       </ul>
       {problem && <div role="alert" className="rounded-xl bg-orange-50 px-3 py-2 text-[14px] text-orange-900">{problem}</div>}
     </section>
