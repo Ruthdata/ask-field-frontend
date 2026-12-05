@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -15,9 +15,11 @@ export default defineConfig({
     },
   },
   base: '/',
+  // The build-time renderer of the public pages (src/prerender) doesn't need a copy of public/.
+  build: { copyPublicDir: !isSsrBuild },
   server: {
     headers: {
       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     },
   },
-});
+}));

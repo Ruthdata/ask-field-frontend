@@ -47,8 +47,80 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/help",
+      "destination": "/help/index.html"
+    },
+    {
+      "source": "/help/participants",
+      "destination": "/help/participants/index.html"
+    },
+    {
+      "source": "/help/researchers",
+      "destination": "/help/researchers/index.html"
+    },
+    {
+      "source": "/guides",
+      "destination": "/guides/index.html"
+    },
+    {
+      "source": "/guides/is-joinstudy-legit",
+      "destination": "/guides/is-joinstudy-legit/index.html"
+    },
+    {
+      "source": "/guides/recruit-participants-nigeria-ghana-kenya",
+      "destination": "/guides/recruit-participants-nigeria-ghana-kenya/index.html"
+    },
+    {
+      "source": "/guides/ethics-review",
+      "destination": "/guides/ethics-review/index.html"
+    },
+    {
+      "source": "/guides/fair-pay",
+      "destination": "/guides/fair-pay/index.html"
+    },
+    {
+      "source": "/guides/online-recruitment-africa-fraud",
+      "destination": "/guides/online-recruitment-africa-fraud/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/founding-labs",
+      "destination": "/founding-labs/index.html"
+    },
+    {
+      "source": "/request-a-country",
+      "destination": "/request-a-country/index.html"
+    },
+    {
+      "source": "/ai-pilot",
+      "destination": "/ai-pilot/index.html"
+    },
+    {
+      "source": "/participate",
+      "destination": "/participate/index.html"
+    },
+    {
+      "source": "/auth/sign-up/researcher",
+      "destination": "/auth/sign-up/researcher/index.html"
+    },
+    {
+      "source": "/start",
+      "destination": "/start/index.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/"
+      "destination": "/app.html"
     }
   ]
 }

@@ -41,6 +41,15 @@ export const GUIDES: Guide[] = [
     updated: "2026-12-03",
     minutes: 5,
   },
+  {
+    slug: "online-recruitment-africa-fraud",
+    title: "Recruiting online survey participants in Africa without fraud",
+    short: "What goes wrong with social-media recruitment, what the research says fixes it, and how verified panels compare.",
+    description: "Facebook and social-media ads are a common way to recruit survey participants in Nigeria, Ghana and Kenya, and fraud is common too. What published studies found, what fixed it, and how a verified participant panel compares.",
+    audience: "researchers",
+    updated: "2026-12-05",
+    minutes: 6,
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

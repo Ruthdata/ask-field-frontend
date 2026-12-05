@@ -28,10 +28,13 @@ export const SITE_URL = (siteUrlFromEnv || "https://joinstudy.io").replace(
 export const SITE_NAME = "joinStudy";
 export const DEFAULT_IMAGE = "/og-image-1200x630.png";
 export const DEFAULT_DESCRIPTION =
-  "joinStudy helps researchers recruit verified participants globally and helps participants join legitimate paid research studies.";
+  "Recruit verified research participants in Nigeria, Ghana and Kenya for surveys, interviews, focus groups and product tests, or take part in paid studies and get paid every Friday.";
 
 const defaultKeywords = [
   "joinStudy",
+  "recruit research participants Nigeria",
+  "survey participants Ghana Kenya",
+  "Prolific alternative Africa",
   "research participant recruitment",
   "paid research studies",
   "survey participants",
@@ -50,10 +53,32 @@ function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    legalName: "Joinstudy Inc.",
     url: SITE_URL,
     logo: absoluteUrl("/icon-512.png"),
+    email: "hello@joinstudy.io",
+    description: "joinStudy is a research participant recruitment platform for Nigeria, Ghana and Kenya. Its only website is joinstudy.io.",
+    address: { "@type": "PostalAddress", addressLocality: "Ottawa", addressRegion: "ON", addressCountry: "CA" },
+    areaServed: ["Nigeria", "Ghana", "Kenya"],
     sameAs: SOCIAL.map((s) => s.url),
+  };
+}
+
+/** What joinStudy offers, for search engines and AI tools deciding which platforms fit a researcher's question. */
+function serviceJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Verified research participant recruitment in Nigeria, Ghana and Kenya",
+    serviceType: "Research participant recruitment",
+    provider: { "@id": `${SITE_URL}/#organization` },
+    areaServed: ["Nigeria", "Ghana", "Kenya"],
+    audience: { "@type": "Audience", audienceType: "Academic, non-profit, government and company researchers" },
+    description:
+      "Recruit identity-verified adults for online surveys, interviews, focus groups and product tests. Target by country, state, age, gender, language, education and work; screen with your own questions; pay fairly with an hourly floor; review and approve each submission.",
+    url: SITE_URL,
   };
 }
 
@@ -72,7 +97,7 @@ function websiteJsonLd() {
 }
 
 export const defaultSeo: SeoConfig = {
-  title: "joinStudy | Recruit Research Participants and Join Paid Studies",
+  title: "joinStudy | Verified Research Participants in Nigeria, Ghana and Kenya",
   description: DEFAULT_DESCRIPTION,
   path: "/",
   keywords: defaultKeywords,
@@ -81,7 +106,7 @@ export const defaultSeo: SeoConfig = {
   type: "website",
   jsonLd: {
     "@context": "https://schema.org",
-    "@graph": [organizationJsonLd(), websiteJsonLd()],
+    "@graph": [organizationJsonLd(), websiteJsonLd(), serviceJsonLd()],
   },
 };
 

@@ -425,7 +425,84 @@ function PayCalculator({ min, suggested, fee, academic }: { min: number | null; 
   );
 }
 
+/* ----------------------------------------------------- 5. Online recruitment without fraud ----------------------------------------------------- */
+
+const LANGER = "https://surveyinsights.org/?p=20106";
+const SILBER = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12220199";
+
+function Fraud() {
+  return (
+    <>
+      <section>
+        <p>
+          Many researchers recruit survey participants in Nigeria, Ghana and Kenya with Facebook or other social-media ads, paying in airtime or mobile money. It reaches a lot of people cheaply. It also
+          attracts people who take the survey several times, game the quotas or rush. Two recent studies show what happens, and what fixes it.
+        </p>
+      </section>
+
+      <section>
+        <h2>What went wrong in a Nigerian Facebook survey</h2>
+        <p>
+          Langer and colleagues recruited Nigerian adults through Facebook ads and paid them in phone credit (<a href={LANGER} target="_blank" rel="noreferrer noopener">Survey Methods: Insights from the Field, 2025</a>). In
+          their first round:
+        </p>
+        <ul>
+          <li><b>Repeat entries:</b> of 3,485 responses, 538 shared a phone number with another response and 736 came from a device already used. Cookies didn't stop it, and it was worst at the highest incentive.</li>
+          <li><b>Gamed quotas:</b> once a state quota filled, "prefer not to say" became 78% of one day's answers about where people lived.</li>
+          <li><b>Made-up profiles:</b> only 35.5% gave consistent answers to four background questions across rounds, and only 14% had clicked an ad aimed at the state they reported.</li>
+          <li><b>Rushing:</b> the median completion time was about 5 minutes for a survey piloted at about 10.</li>
+          <li><b>Drop-off:</b> 76% of first-round respondents didn't complete the second round. The ad was also shared on a tech blog, pulling in people outside the target.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What fixed it</h2>
+        <p>
+          In their second strategy the team asked people to <b>register first</b> (no survey straight away), dropped duplicate registrations, sent <b>personal single-use links</b>, and contacted people
+          on WhatsApp instead of SMS. Consistent background answers rose to 79.8%, straight-lining halved, median time rose to about 9 to 10 minutes, and second-round drop-off fell to 7%.
+        </p>
+        <p>
+          A second study, across six African countries (<a href={SILBER} target="_blank" rel="noreferrer noopener">Silber, Rohr and Priebe, JMIR 2025</a>, about 10,600 respondents recruited on Facebook), found that offering any incentive raised
+          willingness to take part substantially, and the type of incentive (cash, voucher or lottery) made little difference. Trust in the organisation asking also mattered.
+        </p>
+      </section>
+
+      <section>
+        <h2>The lessons, whichever way you recruit</h2>
+        <ol className="steps">
+          <li><b>Know who each person is</b>, so one person can't answer five times.</li>
+          <li><b>Don't let people in straight from an ad.</b> Register, check, then invite.</li>
+          <li><b>Give each person their own single-use link</b> and a way back that proves they finished.</li>
+          <li><b>Set quotas from data collected before the study</b>, not from answers people give while trying to qualify.</li>
+          <li><b>Pay fairly and reliably.</b> A steady, fair rate attracts people who come back; a high one-off prize attracts gamers.</li>
+          <li><b>Be a name people trust</b>: say who's running the study and how people are paid.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>How joinStudy builds those in</h2>
+        <ul>
+          <li><b>One verified person, one account.</b> Every participant is checked once: a NIN matched against NIMC records in Nigeria, an ID and live selfie elsewhere. The same ID can't open a second account.</li>
+          <li><b>No walk-ins.</b> People join joinStudy first and fill in their profile; your study is shown only to those who already match it.</li>
+          <li><b>Each person takes your study once</b>, with a place held for them and a participant code passed to your survey tool. They finish through your link or code.</li>
+          <li><b>Targeting and quotas use profile answers given before anyone sees your study</b>, and your screening questions never show the "right" answer.</li>
+          <li><b>Flags for what to check:</b> very fast finishes, missing finish links, past rejections. You approve or decline each submission with a reason.</li>
+          <li><b>Fair, predictable pay:</b> an hourly floor on every study, paid every Friday to the participant's own bank account.</li>
+        </ul>
+        <p>
+          Profile answers are still self-reported, so keep attention checks in your survey. And social-media ads still make sense for some designs, such as very large samples or groups not yet on joinStudy.
+          Read <Link to="/guides/recruit-participants-nigeria-ghana-kenya">how to recruit on joinStudy</Link> and <Link to="/guides/fair-pay">what to pay</Link>.
+        </p>
+      </section>
+
+      <Cta title="Recruit verified participants" text="See how many verified people match your study before you pay." to={ROUTES.researcherSignup} label="Create a researcher account" second={{ to: "/guides/ethics-review", label: "joinStudy for your ethics review" }} />
+      <Related links={[{ to: "/guides/recruit-participants-nigeria-ghana-kenya", label: "Recruiting in Nigeria, Ghana and Kenya" }, { to: "/guides/fair-pay", label: "Fair pay for research participants" }, { to: "/help/researchers", label: "Help for researchers" }]} />
+    </>
+  );
+}
+
 const BODIES: Record<string, () => ReactNode> = {
+  "online-recruitment-africa-fraud": Fraud,
   "is-joinstudy-legit": Legit,
   "recruit-participants-nigeria-ghana-kenya": Recruit,
   "ethics-review": Ethics,

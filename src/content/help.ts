@@ -62,6 +62,10 @@ export const PARTICIPANT_HELP: HelpGroup[] = [
         a: "Our verification partner, Didit, checks them: that it is really you and that you don't already have an account. joinStudy keeps only the result and the last 2 digits of the number, never your NIN, the photo, your face data or your NIMC record.",
       },
       {
+        q: "Is joinStudy the same as joinstudy.net?",
+        a: "No. joinStudy's only website is joinstudy.io, run by Joinstudy Inc. in Canada. We aren't connected to joinstudy.net or any other site with a similar name. If someone contacts you about \"joinStudy\" from another address, it isn't us.",
+      },
+      {
         q: "A study asked for money or my bank PIN",
         a: "Stop, and don't send anything. joinStudy and real studies never ask for a PIN, password, BVN or OTP, never ask you to pay, and never move you to WhatsApp or another site to finish. Report the study from its page. If you already shared bank details, call your bank now.",
       },
@@ -137,6 +141,10 @@ export const RESEARCHER_HELP: HelpGroup[] = [
   {
     title: "Account",
     items: [
+      {
+        q: "Is joinStudy the same as joinstudy.net?",
+        a: "No. joinStudy's only website is joinstudy.io, run by Joinstudy Inc., Ottawa, Canada. We aren't connected to joinstudy.net or any other site with a similar name, and we don't offer services through them.",
+      },
       { q: "How do I add my team?", a: `Open [Team](${R}/workspace-team) and invite people by email with a role: admin, researcher or viewer. They join your workspace and see its studies.` },
       {
         q: "How do I close (delete) my account?",

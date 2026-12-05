@@ -1,6 +1,10 @@
+# joinStudy (joinstudy.io). Public pages are open to search engines and AI assistants, so people asking about
+# joinStudy get real answers. Signed-in areas are excluded.
 User-agent: *
 Allow: /
 Disallow: /dashboard/
+Disallow: /admin
+Disallow: /setup
 Disallow: /auth/email-sent
 Disallow: /auth/verify-email
 Disallow: /auth/researcher/verify-email
@@ -9,5 +13,22 @@ Disallow: /auth/reset-password
 Disallow: /auth/change-password
 Disallow: /complete-survey
 Disallow: /researcher-pending
+Disallow: /done/
 
-Sitemap: https://joinstudy.co/sitemap.xml
+# AI search and assistants (listed so it's clear they're welcome; the rules above apply to them too).
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Bingbot
+Allow: /
+Disallow: /dashboard/
+Disallow: /admin
+Disallow: /setup
+Disallow: /done/
+
+Sitemap: https://joinstudy.io/sitemap.xml
