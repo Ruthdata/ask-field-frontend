@@ -39,6 +39,8 @@ export interface ParticipantSignUp {
   agree: boolean;
   receivesUpdates: boolean;
   turnstileToken?: string;
+  /** "How did you hear about joinStudy?" (optional). */
+  heardFrom?: string;
 }
 
 /** Participant Stage 2: the "About you" profile. */

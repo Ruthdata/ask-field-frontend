@@ -7,6 +7,7 @@ import PublicRoute from "./routes/PublicRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import NotFound from "./pages/error/NotFound";
 import RouteSEO from "./components/SEO/RouteSEO";
+import { AnalyticsRoutes, ConsentBanner } from "./components/analytics/Analytics";
 import ScrollToTop from "./components/ScrollToTop";
 import IdleSignOut from "./components/IdleSignOut";
 import RedirectWithQuery from "./routes/RedirectWithQuery";
@@ -61,6 +62,8 @@ const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const adminPage = (name: keyof typeof import("./pages/admin/AdminPages")) => lazy(() => import("./pages/admin/AdminPages").then((m) => ({ default: m[name] })));
 const AdminOverview = adminPage("Overview");
+const AdminMetrics = lazy(() => import("./pages/admin/AdminMetrics"));
+const AdminPeople = lazy(() => import("./pages/admin/AdminPeople"));
 const AdminOrganisations = adminPage("Organisations");
 const AdminParticipants = adminPage("Participants");
 const AdminStudies = adminPage("Studies");
@@ -113,6 +116,8 @@ export default function App() {
       <ScrollToTop />
       <Toaster />
       <IdleSignOut />
+      <AnalyticsRoutes />
+      <ConsentBanner />
       <Suspense fallback={<div aria-busy="true" style={{ minHeight: "100vh" }} />}>
       <Routes>
         <Route path="/" element={<HomeLayout />}>
@@ -256,6 +261,8 @@ export default function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminOverview />} />
+          <Route path="metrics" element={<AdminMetrics />} />
+          <Route path="people" element={<AdminPeople />} />
           <Route path="organisations" element={<AdminOrganisations />} />
           <Route path="participants" element={<AdminParticipants />} />
           <Route path="studies" element={<AdminStudies />} />

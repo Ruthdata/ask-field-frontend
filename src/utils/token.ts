@@ -1,3 +1,4 @@
+import { resetAnalytics } from "@/lib/analytics";
 import { STORAGE_KEYS } from "@/config/constants";
 import { storage } from "./storage";
 
@@ -22,6 +23,7 @@ export const clearAuthStorage = () => {
   storage.remove(STORAGE_KEYS.REFRESH_TOKEN);
   storage.remove(STORAGE_KEYS.USER_TYPE);
   storage.remove(STORAGE_KEYS.WORKSPACE);
+  resetAnalytics();
 };
 
 /** Headers for API calls made with fetch (file downloads): the sign-in token and, in a team, the workspace (Stage 9). */

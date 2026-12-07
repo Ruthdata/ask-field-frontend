@@ -1,3 +1,4 @@
+import { HEARD_FROM_PARTICIPANT } from "@/lib/attribution";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthShell } from "@components/auth/AuthShell";
@@ -25,6 +26,7 @@ export default function ParticipantSignUp() {
   const [password, setPassword] = useState("");
   const [agree, setAgree] = useState(false);
   const [updates, setUpdates] = useState(false);
+  const [heard, setHeard] = useState("");
   const [bot, setBot] = useState<string | undefined>();
   const [errors, setErrors] = useState<Errors>({});
   const [problem, setProblem] = useState<{ message: string; code?: string } | null>(null);
@@ -59,7 +61,7 @@ export default function ParticipantSignUp() {
       return;
     }
     try {
-      await signUp({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), password, country, agree, receivesUpdates: updates, turnstileToken: bot, ref: inviteCodeFor("participant") }).unwrap();
+      await signUp({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), password, country, agree, receivesUpdates: updates, turnstileToken: bot, ref: inviteCodeFor("participant"), heardFrom: heard || undefined }).unwrap();
       clearInvite();
       navigate(`/participate/check-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
     } catch (err) {
@@ -95,7 +97,7 @@ export default function ParticipantSignUp() {
         <GoogleButton
           intent="participant"
           accountType="participant"
-          extra={{ country, agree }}
+          extra={{ country, agree, heardFrom: heard || undefined }}
           beforeOpen={needAgree}
           onSession={finish}
           onChoice={() => setProblem({ message: "This Google email already has accounts. Sign in instead." })}
@@ -115,6 +117,14 @@ export default function ParticipantSignUp() {
         />
         <TextField id="ps-email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="amaka@example.com" error={errors.email} />
         <PasswordField id="ps-password" label="Password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="At least 8 characters" error={errors.password} />
+
+        <div className="field">
+          <label htmlFor="ps-heard">How did you hear about joinStudy? <span className="opt">(optional)</span></label>
+          <select id="ps-heard" value={heard} onChange={(e) => setHeard(e.target.value)}>
+            <option value="">Choose one</option>
+            {HEARD_FROM_PARTICIPANT.map((h) => <option key={h}>{h}</option>)}
+          </select>
+        </div>
 
         <div style={{ display: "grid", gap: 6 }}>
           <label className="check" style={{ color: "var(--ink)" }}>

@@ -306,6 +306,16 @@ const authNoIndexPrefixes = [
 export function getSeoForPath(pathname: string): SeoConfig {
   if (routeSeo[pathname]) return routeSeo[pathname];
 
+  // The team's admin dashboard: its own title, and never in search results.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return {
+      title: pathname === "/admin/login" ? "Admin sign-in | joinStudy" : "Admin | joinStudy",
+      description: "The joinStudy team's admin dashboard.",
+      path: pathname,
+      robots: "noindex, nofollow",
+    };
+  }
+
   if (privateRoutePrefixes.some((prefix) => pathname.startsWith(prefix))) {
     return {
       title: "Dashboard | joinStudy",

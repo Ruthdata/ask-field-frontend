@@ -7,6 +7,8 @@ import {
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query/react";
 import { storage } from "@/utils/storage";
+import { SIGNUP_REQUEST, firstTouch } from "@/lib/attribution";
+import { cleanUrl, track } from "@/lib/analytics";
 import { IDLE_MINUTES, idleLimitMs, idleMs, renewSession, signOutForIdle } from "@/lib/idle";
 import {
   clearAuthStorage,
@@ -53,7 +55,18 @@ const baseQueryWithInterceptor: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
+  // Signups carry where the person first came from (see lib/attribution.ts).
+  if (typeof args === "object" && args.method === "POST" && SIGNUP_REQUEST.test(args.url) && args.body && typeof args.body === "object" && !("acquisition" in args.body)) {
+    const acquisition = firstTouch();
+    if (acquisition) args = { ...args, body: { ...(args.body as Record<string, unknown>), acquisition } };
+  }
   let result = await baseQuery(args, api, extraOptions);
+  // Product analytics: which requests fail, and how (no request or response bodies).
+  if (result.error && result.error.status !== 401) {
+    const url = typeof args === "string" ? args : args.url;
+    const data = result.error.data as { code?: unknown } | undefined;
+    track("api error", { endpoint: String(cleanUrl(url.split("?")[0])), method: typeof args === "string" ? "GET" : args.method || "GET", status: String(result.error.status), code: typeof data?.code === "string" ? data.code : undefined });
+  }
 
   // 1. Check if the request failed with 401 (Unauthorized)
   if (result.error && result.error.status === 401) {

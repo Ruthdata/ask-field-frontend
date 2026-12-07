@@ -6,7 +6,7 @@ import { clearInvite, readInvite } from "@/lib/referral";
 
 interface Props {
   /** Participant sign-up: a new participant account also needs the country and the 18+/terms agreement. */
-  extra?: { country?: string; agree?: boolean };
+  extra?: { country?: string; agree?: boolean; heardFrom?: string };
   /** Return false to stop before opening Google (e.g. the agreement box isn't ticked). */
   beforeOpen?: () => boolean;
   intent?: AccountType;

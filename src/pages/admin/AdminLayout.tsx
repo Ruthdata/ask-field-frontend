@@ -10,6 +10,8 @@ import "@/styles/run.css";
 /** The admin dashboard shell: the queues on the left, each with how many are waiting. */
 const NAV: { to: string; label: string; count?: keyof Counts; end?: boolean }[] = [
   { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/metrics", label: "Metrics" },
+  { to: "/admin/people", label: "People" },
   { to: "/admin/organisations", label: "Organisations", count: "organisations" },
   { to: "/admin/participants", label: "Participants", count: "participantChecks" },
   { to: "/admin/studies", label: "Studies", count: "studies" },

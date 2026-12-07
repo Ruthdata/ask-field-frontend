@@ -105,4 +105,5 @@ export const RESEARCH_AREAS = [
   "Something else",
 ];
 
-export const HEARD_FROM = ["A colleague", "Search", "Social media", "A conference or talk", "An article or newsletter", "Something else"];
+/** "How did you hear about joinStudy?" for researchers (shared with the one-time question on the home page). */
+export { HEARD_FROM_RESEARCHER as HEARD_FROM } from "@/lib/attribution";

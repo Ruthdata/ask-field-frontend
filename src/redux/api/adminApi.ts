@@ -53,9 +53,57 @@ export type StudyRow = {
 export type InvoiceRow = { number: string; amount: number; currency: string; study: string; researcher: string; organization: string; at: string };
 export type AppealRow = { id: string; code: string; study: { id: string; title: string }; decision: { reason: string; note: string }; appeal: { why: string; message: string; researcherAnswer: string; escalatedAt: string | null } };
 export type PayoutRow = { reference: string; participant: string; amount: number; currency: string; local: string | null; bank: string; startedAt: string | null; submittedAt: string | null; batchId: string | null };
+export type Count = { key: string | null; count: number };
+export type Step = { label: string; count: number; ofStart: number; ofPrevious: number };
+export type Money = { currency: string; total: number; count: number }[];
+export type Metrics = {
+  range: { from: string | null; to: string | null; generatedAt: string };
+  totals: { participants: number; researchers: number; verifiedParticipants: number };
+  signups: {
+    participants: number;
+    researchers: number;
+    weekly: { participants: { week: string; count: number }[]; researchers: { week: string; count: number }[] };
+    monthly: { month: string; participants: number; researchers: number; participantsChange: number | null; participantsTotal: number; researchersTotal: number }[];
+  };
+  funnels: { participants: Step[]; researchers: Step[] };
+  acquisition: {
+    trackingSince: string | null;
+    channels: { participants: Count[]; researchers: Count[] };
+    sources: { participants: Count[]; researchers: Count[] };
+    campaigns: { participants: Count[]; researchers: Count[] };
+    referrers: Count[];
+    researcherReferrers: Count[];
+    heardFrom: { participants: Count[]; researchers: Count[] };
+    landingPages: Count[];
+    researcherLandingPages: Count[];
+    referrals: { participants: number; researchers: number; referrers: number };
+  };
+  engagement: {
+    participants: Depth & { ofSignups: number; firstStudy: FirstTime };
+    researchers: { published: Depth; paid: Depth; ofSignups: number; firstPublished: FirstTime };
+    studies: { filledInPeriod: number; medianHoursToFill: number | null };
+    takes: { total: number; screenedOutRate: number; droppedRate: number; approvalRate: number; medianMinutes: number | null };
+  };
+  participants: { countries: Count[]; verification: Count[]; verificationMethods: Count[]; genders: Count[]; ages: Count[] };
+  activity: { studiesCreated: number; studiesPublished: number; takesStarted: number; takesFinished: number; takesApproved: number; activeParticipants30d: number; activeResearchers30d: number; signedIn30d: { participants: number; researchers: number }; activeUsers: { participants: Active; researchers: Active } };
+  money: { paidIn: Money; participantPay: Money; fees: Money; payoutsSent: Money };
+};
+export type Depth = { atLeastOnce: number; twiceOrMore: number; fiveOrMore: number };
+export type FirstTime = { people: number; medianDays: number | null };
+export type Active = { day: number; week: number; month: number };
+
+type PersonBase = {
+  id: string; name: string; email: string; country: string | null; joinedAt: string; lastActiveAt: string | null; signedUpWith: string;
+  emailConfirmed: boolean; profileComplete: boolean; closed: boolean; heardFrom: string | null; referred: boolean; invitedBy: string | null; invited: number;
+  acquisition: { channel: string; source: string | null; medium: string | null; campaign: string | null; referrer: string | null; landingPath: string | null } | null;
+};
+export type Person =
+  | (PersonBase & { type: "participant"; verification: string; verifiedWith: string | null; studies: { started: number; screenedOut: number; finished: number; approved: number; declined: number; left: number }; money: { earned: Money; paidOut: Money } })
+  | (PersonBase & { type: "researcher"; organization: string | null; organizationType: string | null; organisationCheck: string; academicRole: string | null; studies: { drafts: number; live: number; closed: number; firstPublishedAt: string | null }; money: { paidIn: Money } });
+
 export type Clients = { ai: { email: string; name: string; organization: string; since: string | null }[]; labs: { email: string; name: string; organization: string; status: string; at: string }[] };
 
-const TAGS = ["Overview", "Organisations", "Checks", "Participants", "Cases", "Studies", "Invoices", "Appeals", "Payouts", "Clients", "Activity"] as const;
+const TAGS = ["Metrics", "People", "Overview", "Organisations", "Checks", "Participants", "Cases", "Studies", "Invoices", "Appeals", "Payouts", "Clients", "Activity"] as const;
 // Any decision can change the counts, the record, and the list it came from.
 const after = (...t: (typeof TAGS)[number][]) => ["Overview", "Activity", ...t] as (typeof TAGS)[number][];
 
@@ -76,6 +124,8 @@ export const adminApi = createApi({
     me: b.query<ApiSuccess<{ email: string }>, void>({ query: () => "/me" }),
     overview: b.query<ApiSuccess<{ counts: Counts; recent: AdminAction[] }>, void>({ query: () => "/overview", providesTags: ["Overview"] }),
     activity: b.query<ApiSuccess<AdminAction[]>, void>({ query: () => "/activity", providesTags: ["Activity"] }),
+    metrics: b.query<ApiSuccess<Metrics>, { from?: string; to?: string }>({ query: (params) => ({ url: "/metrics", params }), providesTags: ["Metrics"] }),
+    people: b.query<ApiSuccess<Person[]>, { q: string; type?: "participant" | "researcher" | "all" }>({ query: (params) => ({ url: "/people", params }), providesTags: ["People"] }),
 
     organisations: b.query<ApiSuccess<{ pending: OrgRow[]; recent: OrgRow[] }>, void>({ query: () => "/organisations", providesTags: ["Organisations"] }),
     decideOrganisation: b.mutation<ApiSuccess<OrgRow>, { id: string; decision: "verified" | "rejected"; note?: string }>({
@@ -134,7 +184,7 @@ export const adminApi = createApi({
 });
 
 export const {
-  useAskCodeMutation, useVerifyCodeMutation, useMeQuery, useOverviewQuery, useActivityQuery,
+  useAskCodeMutation, useVerifyCodeMutation, useMeQuery, useOverviewQuery, useActivityQuery, useMetricsQuery, usePeopleQuery,
   useOrganisationsQuery, useDecideOrganisationMutation, useChecksQuery, useDecideCheckMutation, useFindParticipantsQuery, useRenameParticipantMutation,
   useCasesQuery, useAnswerCaseMutation, useReleaseStudyMutation, useStudiesQuery, useDecideStudyMutation, useInvoicesQuery, useInvoicePaidMutation,
   useAppealsQuery, useDecideAppealMutation, usePayoutsQuery, useSettlePayoutMutation, useClientsQuery, useSwitchAiMutation, useSwitchLabMutation,

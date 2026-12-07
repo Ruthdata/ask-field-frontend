@@ -1,3 +1,4 @@
+import { HeardFromCard } from "@components/analytics/HeardFrom";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFoundingLabMutation, useGetHomeQuery, useStartStudyMutation, type HomeSummary, type StudyMethod } from "@/redux/api/homeApi";
@@ -35,6 +36,7 @@ export default function ResearcherHome() {
         </p>
       </div>
       {!h.account.setupComplete && <GettingStarted />}
+      {h.account.setupComplete && <HeardFromCard who="researcher" variant="dashboard" />}
       {isNew ? <FirstVisit h={h} /> : <Returning h={h} />}
     </div>
   );

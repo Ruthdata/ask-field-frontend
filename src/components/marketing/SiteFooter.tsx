@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { LogoMark } from "./Logo";
 import { ROUTES, SOCIAL, SUPPORT_EMAIL } from "@/lib/site";
+import { analyticsOn, reopenConsent } from "@/lib/analytics";
 
 export default function SiteFooter() {
   return (
@@ -19,6 +20,11 @@ export default function SiteFooter() {
             <Link to={ROUTES.guides}>Guides</Link>
             <Link to={ROUTES.privacy}>Privacy</Link>
             <Link to={ROUTES.terms}>Terms</Link>
+            {analyticsOn() && (
+              <button type="button" onClick={reopenConsent} style={{ background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", cursor: "pointer" }}>
+                Privacy choices
+              </button>
+            )}
           </nav>
           <ul className="social" aria-label="joinStudy on social media">
             {SOCIAL.map((s) => (

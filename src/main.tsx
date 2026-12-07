@@ -12,6 +12,12 @@ import { Provider } from 'react-redux';
 import { store } from './redux/store';
 import { FormProvider } from '@context/FormContext';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { captureFirstTouch } from './lib/attribution';
+import { initAnalytics } from './lib/analytics';
+
+// Where this visitor first came from (sent with their signup), and product analytics (off without a key).
+captureFirstTouch();
+initAnalytics();
 
 // Error tracking (sentry.io), only when VITE_SENTRY_DSN is set, and loaded after the page so it never slows it down.
 // No personal details, form inputs or addresses with tokens are sent.

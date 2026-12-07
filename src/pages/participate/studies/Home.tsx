@@ -1,3 +1,4 @@
+import { HeardFromCard } from "@components/analytics/HeardFrom";
 import { useCallback, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CURRENCY_NAME, aboutLocal, formatMoney } from "@/lib/study";
@@ -8,6 +9,20 @@ import { DISPLAY, heldLabel, studyPath } from "./studyText";
 import CopyLink from "@/components/referral/CopyLink";
 import { useGetParticipantReferralsQuery } from "@/redux/api/referralApi";
 import { inviteMessage, whatsappShare } from "@/lib/referral";
+
+
+type InProgressStudy = {
+  id: string;
+  title: string;
+  expired: boolean;
+  heldUntil: string | null;
+  startedAt: string;
+  pay: number;
+  currency: string;
+};
+
+type StudyItem = React.ComponentProps<typeof StudyCardView>["s"];
+
 
 /** Participant canvas 3.1: one home that knows where each person is. */
 export default function Home() {
@@ -46,12 +61,13 @@ export default function Home() {
       )}
       {h && (
         <>
+          <HeardFromCard who="participant" variant="participant" />
           {h.situation === "waitlist" && <OnWaitlist h={h} />}
           {h.situation === "profile" && <GetReady h={h} />}
           {h.verification.message && (
             <div role="status" className="rounded-[20px] bg-gray-100 px-4 py-4 text-[15px] leading-snug">{h.verification.message}</div>
           )}
-          {h.inProgress.map((a) => a.expired ? (
+          {h.inProgress.map((a: InProgressStudy) => a.expired ? (
             <Link key={a.id} to={studyPath(a.id)} className="flex items-center justify-between gap-3 rounded-[20px] border-[1.5px] border-[#bdb6de] bg-white px-[18px] py-4 text-[#120e22] no-underline">
               <span className="flex flex-col gap-0.5">
                 <span className="font-mono text-[12px] text-[#646080]">Your time ran out</span>
@@ -79,7 +95,7 @@ export default function Home() {
                 <h2 id="h-studies" className="m-0 text-[18px] font-semibold">Studies for you</h2>
                 {h.hiddenCount > 0 && <Link to="/dashboard/participant/studies/hidden" className="text-[14px] text-[#4b4664]">Hidden ({h.hiddenCount})</Link>}
               </div>
-              {h.studies.map((s) => (
+              {h.studies.map((s: StudyItem) => (
                 <StudyCardView key={s.id} s={s} ready={h.situation === "ready"} onDecline={setDeclining} />
               ))}
             </section>

@@ -8,7 +8,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
  * Both describe how joinStudy actually works today (Flutterwave payments and weekly payouts, Didit checks,
  * what we keep). If the product changes, change these pages and the "Last updated" date with it.
  */
-const UPDATED = "28 November 2026";
+const UPDATED = "7 December 2026";
 const Mail = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
 
 type Section = { id: string; title: string; body: ReactNode };
@@ -334,6 +334,8 @@ const PRIVACY: Section[] = [
           <li>Your name, email address and password (stored scrambled), or your Google account details if you sign in with Google.</li>
           <li>Messages you send through joinStudy and anything you send our support team.</li>
           <li>Technical details such as your IP address, browser and sign-in times, used for security and to stop abuse.</li>
+          <li>How you found joinStudy: the campaign link or website that brought you here (the site's name only, not the page), the first page you opened, and, if you tell us, how you heard about us.</li>
+          <li>How you use joinStudy, as described in <a href="#analytics">Product analytics</a>.</li>
         </ul>
         <h3>Participants</h3>
         <ul>
@@ -424,6 +426,7 @@ const PRIVACY: Section[] = [
           <li><b>Didit</b>, for identity checks, and through Didit, NIMC for Nigerian NIN checks.</li>
           <li><b>Flutterwave</b>, for card payments and payouts.</li>
           <li><b>Brevo</b>, which sends our emails.</li>
+          <li><b>PostHog</b>, our product analytics provider (see <a href="#analytics">Product analytics</a>).</li>
           <li><b>Cloudflare</b>, for the bot check on participant sign-up, and our cloud hosting and database providers.</li>
           <li><b>Google</b> or <b>LinkedIn</b>, only if you choose to sign in with Google or connect LinkedIn.</li>
           <li>Authorities, when the law requires it or to protect people from harm or fraud.</li>
@@ -491,12 +494,29 @@ const PRIVACY: Section[] = [
     body: <p>joinStudy is for adults. We don't knowingly let anyone under 18 sign up. If we learn someone under 18 has, we close the account and delete their information.</p>,
   },
   {
+    id: "analytics",
+    title: "Product analytics",
+    body: (
+      <>
+        <p>To see what works and where people get stuck, we measure how joinStudy is used, with our analytics provider PostHog. We use it only to improve joinStudy, never for advertising.</p>
+        <ul>
+          <li><b>Key steps</b>, such as signing up, getting verified, starting or finishing a study, paying for a study and receiving a payout, are recorded against your account number, with your country and how you found us. Never your name, email, phone number, ID or bank details. We do this to run and improve the service, as our legitimate interest.</li>
+          <li><b>How pages are used</b> (pages visited, buttons clicked, errors): until you choose, this is counted anonymously and nothing is stored in your browser.</li>
+          <li><b>If you choose Allow</b>, your browser keeps an anonymous identifier, and we may record your screen while you use joinStudy, as a replay of clicks and scrolling. Everything you type and all text on the page is hidden in recordings, and we never record identity checks, bank details, account settings, messages or the admin area.</li>
+          <li><b>If you choose No thanks</b>, nothing about how you use the pages is sent from your browser.</li>
+        </ul>
+        <p>You can change your choice at any time with <b>Privacy choices</b> at the bottom of our website. Analytics data is kept for up to 12 months.</p>
+      </>
+    ),
+  },
+  {
     id: "cookies",
     title: "Cookies and browser storage",
     body: (
       <p>
-        We don't use advertising or tracking cookies. Your browser stores what's needed to keep you signed in and to sign you out after a period without activity. Cloudflare's bot
-        check on participant sign-up may set its own cookie to tell people from bots.
+        We don't use advertising cookies. Your browser stores what's needed to keep you signed in and to sign you out after a period without activity, your privacy choice, and the
+        link that first brought you to joinStudy (sent to us only when you sign up). If you allow analytics, PostHog stores an anonymous identifier. Cloudflare's bot check on
+        participant sign-up may set its own cookie to tell people from bots.
       </p>
     ),
   },
