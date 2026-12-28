@@ -43,8 +43,13 @@ async function livePricing() {
 }
 
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-// The app shell for every address that isn't a public page.
-fs.writeFileSync(path.join(dist, "app.html"), shell);
+// The app shell for every address that isn't a public page. It must not claim to be the homepage: a canonical (or
+// og:url) pointing at "/" here tells Google that every app address is a copy of the homepage. The app sets the right
+// canonical for each address itself once it loads (components/SEO/RouteSEO.tsx).
+fs.writeFileSync(
+  path.join(dist, "app.html"),
+  shell.replace(/\s*<link rel="canonical"[^>]*>/, "").replace(/\s*<meta\s+property="og:url"[\s\S]*?\/>/, "")
+);
 
 // Strip the generic head tags; each page gets its own.
 const base = shell

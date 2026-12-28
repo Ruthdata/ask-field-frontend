@@ -11,6 +11,7 @@ import {
 } from "@/redux/api/adminApi";
 import { Decide, KV, Loading, Page, Status } from "./ui";
 import { TEXTAREA, ago, when } from "./format";
+import { QuickFind } from "./QuickFind";
 
 /** The admin dashboard's pages: one per queue that used to need `npm run review-*`. */
 
@@ -32,6 +33,7 @@ export function Overview() {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return (
     <Page title="Overview" lede={data ? (total ? `${total} thing${total === 1 ? "" : "s"} waiting for the team.` : "Nothing waiting. Everything is up to date.") : undefined}>
+      <QuickFind />
       <Loading isLoading={isLoading} error={error}>
         <div className="ja-tiles light">
           {QUEUES.map((q) => (
@@ -61,7 +63,7 @@ function ActionList({ rows }: { rows: AdminAction[] }) {
             <b style={{ fontWeight: 600 }}>{a.action.replace(/-/g, " ")}</b>
             <span className="ja-small">{[a.target, a.note].filter(Boolean).join(" · ")}</span>
           </span>
-          <span className="ja-small" style={{ whiteSpace: "nowrap" }}>{a.admin}<br />{when(a.createdAt)}</span>
+          <span className="ja-small" style={{ textAlign: "right", overflowWrap: "anywhere", minWidth: 0, maxWidth: "45%" }}>{a.admin}<br />{when(a.createdAt)}</span>
         </div>
       ))}
     </div>
@@ -169,7 +171,7 @@ export function Participants() {
   const [decide, state] = useDecideCheckMutation();
   const rows = data?.data || [];
   return (
-    <Page title="Participants" lede="Identity checks a person has to decide, and name corrections.">
+    <Page title="Identity checks" lede="Identity checks a person has to decide, and name corrections. To browse or email participants, use People → Participants.">
       <h2 className="ja-h2" style={{ fontSize: 24 }}>Identity checks</h2>
       <p className="ja-small">Open the session in the Didit console (Verifications → search the session id) before deciding. If the only problem is a misspelt name, correct the name below, then approve.</p>
       <Loading isLoading={isLoading} error={error} empty={!rows.length}>

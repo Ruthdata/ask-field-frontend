@@ -60,10 +60,16 @@ const ResearcherSupport = lazy(() => import("./pages/dashboard/researchers/HelpS
 // The joinStudy team's admin dashboard (its own sign-in by emailed code).
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
-const adminPage = (name: keyof typeof import("./pages/admin/AdminPages")) => lazy(() => import("./pages/admin/AdminPages").then((m) => ({ default: m[name] })));
+const adminPage = (name: keyof typeof import("./pages/admin/AdminPages")) =>
+  lazy(() => import("./pages/admin/AdminPages").then((m) => ({ default: m[name] })));
 const AdminOverview = adminPage("Overview");
 const AdminMetrics = lazy(() => import("./pages/admin/AdminMetrics"));
-const AdminPeople = lazy(() => import("./pages/admin/AdminPeople"));
+const AdminDirectory = lazy(() => import("./pages/admin/AdminDirectory"));
+const AdminPerson = lazy(() => import("./pages/admin/AdminPerson"));
+const AdminMessages = lazy(() => import("./pages/admin/AdminMessages").then((m) => ({ default: m.AdminMessages })));
+const AdminCompose = lazy(() => import("./pages/admin/AdminMessages").then((m) => ({ default: m.AdminCompose })));
+const AdminAllStudies = lazy(() => import("./pages/admin/AdminStudyPages").then((m) => ({ default: m.AdminAllStudies })));
+const AdminStudy = lazy(() => import("./pages/admin/AdminStudyPages").then((m) => ({ default: m.AdminStudy })));
 const AdminOrganisations = adminPage("Organisations");
 const AdminParticipants = adminPage("Participants");
 const AdminStudies = adminPage("Studies");
@@ -262,7 +268,13 @@ export default function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminOverview />} />
           <Route path="metrics" element={<AdminMetrics />} />
-          <Route path="people" element={<AdminPeople />} />
+          <Route path="people" element={<Navigate to="/admin/people/participants" replace />} />
+          <Route path="people/:type" element={<AdminDirectory />} />
+          <Route path="people/:type/:id" element={<AdminPerson />} />
+          <Route path="all-studies" element={<AdminAllStudies />} />
+          <Route path="study/:id" element={<AdminStudy />} />
+          <Route path="messages" element={<AdminMessages />} />
+          <Route path="messages/new" element={<AdminCompose />} />
           <Route path="organisations" element={<AdminOrganisations />} />
           <Route path="participants" element={<AdminParticipants />} />
           <Route path="studies" element={<AdminStudies />} />

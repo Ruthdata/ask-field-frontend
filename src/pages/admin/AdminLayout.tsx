@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Menu, X } from "lucide-react";
@@ -7,18 +7,21 @@ import { adminApi, adminSession, useMeQuery, useOverviewQuery, type Counts } fro
 import "@/styles/app.css";
 import "@/styles/run.css";
 
-/** The admin dashboard shell: the queues on the left, each with how many are waiting. */
-const NAV: { to: string; label: string; count?: keyof Counts; end?: boolean }[] = [
+/** The admin dashboard shell: people and studies, the queues (each with how many are waiting), and the record. */
+const NAV: { to: string; label: string; count?: keyof Counts; end?: boolean; group?: string }[] = [
   { to: "/admin", label: "Overview", end: true },
   { to: "/admin/metrics", label: "Metrics" },
-  { to: "/admin/people", label: "People" },
-  { to: "/admin/organisations", label: "Organisations", count: "organisations" },
-  { to: "/admin/participants", label: "Participants", count: "participantChecks" },
-  { to: "/admin/studies", label: "Studies", count: "studies" },
+  { to: "/admin/people/participants", label: "Participants", group: "People" },
+  { to: "/admin/people/researchers", label: "Researchers" },
+  { to: "/admin/all-studies", label: "All studies" },
+  { to: "/admin/messages", label: "Messages" },
+  { to: "/admin/organisations", label: "Organisations", count: "organisations", group: "To do" },
+  { to: "/admin/participants", label: "Identity checks", count: "participantChecks", end: true },
+  { to: "/admin/studies", label: "Study reviews", count: "studies" },
   { to: "/admin/cases", label: "Help and reports", count: "cases" },
   { to: "/admin/appeals", label: "Disputed decisions", count: "appeals" },
   { to: "/admin/payouts", label: "Payouts", count: "payouts" },
-  { to: "/admin/clients", label: "Clients" },
+  { to: "/admin/clients", label: "Clients", group: "Settings" },
   { to: "/admin/activity", label: "Activity" },
 ];
 
@@ -57,7 +60,9 @@ export default function AdminLayout() {
         <Link to="/admin" className="ja-logo"><LogoMark className="h-6 w-6 flex-none" />Admin</Link>
         <nav aria-label="Queues" className="ja-navlist">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `ja-nv${isActive ? " on" : ""}`}>
+            <Fragment key={n.to}>
+            {n.group && <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "#8a86a3", padding: "14px 12px 4px" }}>{n.group}</div>}
+            <NavLink to={n.to} end={n.end} className={({ isActive }) => `ja-nv${isActive ? " on" : ""}`}>
               {n.label}
               {n.count && counts && counts[n.count] > 0 ? (
                 <span className="count" style={{ background: "var(--sun)", color: "var(--sun-ink)", borderRadius: 999, padding: "1px 8px" }}>
@@ -66,6 +71,7 @@ export default function AdminLayout() {
                 </span>
               ) : null}
             </NavLink>
+            </Fragment>
           ))}
         </nav>
         <div className="ja-acct">

@@ -303,7 +303,9 @@ const authNoIndexPrefixes = [
   "/auth/sign-up/researcher/",
 ];
 
-export function getSeoForPath(pathname: string): SeoConfig {
+export function getSeoForPath(rawPathname: string): SeoConfig {
+  // "/help/participants/" is the same page as "/help/participants": one address, one canonical.
+  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, "") || "/" : rawPathname;
   if (routeSeo[pathname]) return routeSeo[pathname];
 
   // The team's admin dashboard: its own title, and never in search results.

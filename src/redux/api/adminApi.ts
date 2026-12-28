@@ -101,9 +101,63 @@ export type Person =
   | (PersonBase & { type: "participant"; verification: string; verifiedWith: string | null; studies: { started: number; screenedOut: number; finished: number; approved: number; declined: number; left: number }; money: { earned: Money; paidOut: Money } })
   | (PersonBase & { type: "researcher"; organization: string | null; organizationType: string | null; organisationCheck: string; academicRole: string | null; studies: { drafts: number; live: number; closed: number; firstPublishedAt: string | null }; money: { paidIn: Money } });
 
+// ---------------------------------------------------------------- people lists, person page, email, studies
+export type PersonType = "participant" | "researcher";
+export type DirFilters = Record<string, string>;
+export type ParticipantListRow = {
+  type: "participant"; id: string; name: string; email: string; country: string | null; joinedAt: string; lastActiveAt: string | null;
+  status: "open" | "suspended" | "closed"; emailConfirmed: boolean; profileComplete: boolean; verification: string; channel: string | null; heardFrom: string | null;
+  news: boolean; waiting: boolean; studiesFinished: number; earned: string; tags: string[];
+};
+export type ResearcherListRow = {
+  type: "researcher"; id: string; name: string; email: string; country: string | null; joinedAt: string; lastActiveAt: string | null;
+  status: "open" | "suspended" | "closed"; emailConfirmed: boolean; profileComplete: boolean; organization: string | null; organizationType: string | null; orgCheck: string;
+  channel: string | null; heardFrom: string | null; news: boolean; studies: { drafts: number; live: number; closed: number }; paidIn: string; tags: string[];
+};
+export type DirectoryPage = { rows: (ParticipantListRow | ResearcherListRow)[]; total: number; page: number; pageSize: number; description: string };
+export type DirectoryOptions = { participant: { countries: string[]; tags: string[] }; researcher: { countries: string[]; orgTypes: string[]; tags: string[] } };
+export type PersonDetail = Person & {
+  firstName: string; lastName: string; status: "open" | "suspended" | "closed"; suspension: { at: string; reason: string; by: string } | null;
+  emails: { news: boolean; studyAlerts: boolean; pendingEmail: string | null };
+  about: Record<string, string | string[] | boolean | null>;
+  activity: {
+    studyId: string; study: string; status: string; stage?: string; method?: string; places?: number | null; finished?: number; approved?: number;
+    startedAt?: string; submittedAt?: string | null; reviewedAt?: string | null; amount?: number | null; currency?: string | null; minutes?: number | null;
+    declineReason?: string | null; appeal?: string | null; createdAt?: string; publishedAt?: string | null; closedAt?: string | null;
+  }[];
+  transactions: { kind: string; status: string; amount: number; currency: string; reference: string | null; at: string; note: string | null }[];
+  cases: { reference: string; kind: string; topic: string | null; status: string; at: string; message: string; resolution: string | null }[];
+  messages: { id: string; subject: string; kind: string; by: string; at: string; status: string }[];
+  history: { admin: string; action: string; note: string; at: string }[];
+  tags: string[];
+  notes: { id: string; by: string; text: string; at: string }[];
+};
+export type Audience = { type: PersonType; filters?: DirFilters; ids?: string[] };
+export type MessageKind = "service" | "news";
+export type MessagePreview = { description: string; matching: number; recipients: number; leftOutNoNews: number; tooMany: boolean; max: number; sample: { name: string; email: string }[] };
+export type SentMessage = {
+  id: string; by: string; kind: MessageKind; subject: string; body: string; audience: string; type: PersonType | null;
+  total: number; sent: number; failed: number; status: "sending" | "sent" | "failed" | "interrupted"; at: string; finishedAt: string | null;
+};
+export type StudyListRow = {
+  id: string; title: string; method: string; status: string; stage: string; researcher: { id: string; name: string; email: string; organization: string | null } | null;
+  places: number | null; payPerPerson: number | null; currency: string | null; started: number; finished: number; approved: number;
+  createdAt: string; publishedAt: string | null; closedAt: string | null; closedReason: string | null;
+};
+export type StudyDetail = {
+  id: string; title: string; description: string; method: string; status: string; stage: string; link: string | null;
+  audience: { countries: string[]; ages: string | null; genders: string[] }; places: number | null; payPerPerson: number | null; minutes: number | null; currency: string | null;
+  researcher: { id: string; name: string; email: string; organization: string | null; orgCheck: string } | null;
+  dates: { created: string; published: string | null; closed: string | null; closedReason: string | null };
+  counts: Record<string, number>; paidIn: { currency: string; total: number }[];
+  funding: { status: string; amount: number; currency: string; provider: string | null; at: string }[];
+  cases: { reference: string; kind: string; reason: string | null; status: string; at: string }[];
+  participants: { id: string; code: string | null; name: string; email: string | null; country: string | null; status: string; startedAt: string; submittedAt: string | null; minutes: number | null; amount: number | null }[];
+};
+
 export type Clients = { ai: { email: string; name: string; organization: string; since: string | null }[]; labs: { email: string; name: string; organization: string; status: string; at: string }[] };
 
-const TAGS = ["Metrics", "People", "Overview", "Organisations", "Checks", "Participants", "Cases", "Studies", "Invoices", "Appeals", "Payouts", "Clients", "Activity"] as const;
+const TAGS = ["Metrics", "People", "Directory", "Person", "Messages", "AllStudies", "Overview", "Organisations", "Checks", "Participants", "Cases", "Studies", "Invoices", "Appeals", "Payouts", "Clients", "Activity"] as const;
 // Any decision can change the counts, the record, and the list it came from.
 const after = (...t: (typeof TAGS)[number][]) => ["Overview", "Activity", ...t] as (typeof TAGS)[number][];
 
@@ -125,6 +179,44 @@ export const adminApi = createApi({
     overview: b.query<ApiSuccess<{ counts: Counts; recent: AdminAction[] }>, void>({ query: () => "/overview", providesTags: ["Overview"] }),
     activity: b.query<ApiSuccess<AdminAction[]>, void>({ query: () => "/activity", providesTags: ["Activity"] }),
     metrics: b.query<ApiSuccess<Metrics>, { from?: string; to?: string }>({ query: (params) => ({ url: "/metrics", params }), providesTags: ["Metrics"] }),
+    directoryOptions: b.query<ApiSuccess<DirectoryOptions>, void>({ query: () => "/directory/options", providesTags: ["Directory"] }),
+    directory: b.query<ApiSuccess<DirectoryPage>, { type: PersonType; params: Record<string, string> }>({
+      query: ({ type, params }) => ({ url: `/directory/${type}s`, params }),
+      providesTags: ["Directory"],
+    }),
+    exportDirectory: b.query<ApiSuccess<{ csv: string; count: number; capped: boolean; description: string }>, { type: PersonType; params: Record<string, string> }>({
+      query: ({ type, params }) => ({ url: `/directory/${type}s/export`, params }),
+      keepUnusedDataFor: 0,
+    }),
+    person: b.query<ApiSuccess<PersonDetail>, { type: PersonType; id: string }>({ query: ({ type, id }) => `/person/${type}/${id}`, providesTags: ["Person"] }),
+    setTags: b.mutation<ApiSuccess<{ tags: string[] }>, { type: PersonType; id: string; tags: string[] }>({
+      query: ({ type, id, tags }) => ({ url: `/person/${type}/${id}/tags`, method: "PUT", body: { tags } }),
+      invalidatesTags: ["Person", "Directory", "Activity"],
+    }),
+    addNote: b.mutation<ApiSuccess<unknown>, { type: PersonType; id: string; text: string }>({
+      query: ({ type, id, text }) => ({ url: `/person/${type}/${id}/notes`, method: "POST", body: { text } }),
+      invalidatesTags: ["Person"],
+    }),
+    deleteNote: b.mutation<ApiSuccess<unknown>, { type: PersonType; id: string; noteId: string }>({
+      query: ({ type, id, noteId }) => ({ url: `/person/${type}/${id}/notes/${noteId}`, method: "DELETE" }),
+      invalidatesTags: ["Person"],
+    }),
+    personAction: b.mutation<ApiSuccess<unknown>, { type: PersonType; id: string; action: "suspend" | "unsuspend" | "resend-confirmation" | "confirm-email"; reason?: string; note?: string }>({
+      query: ({ type, id, action, reason, note }) => ({ url: `/person/${type}/${id}/${action}`, method: "POST", body: reason !== undefined ? { reason } : note !== undefined ? { note } : {} }),
+      invalidatesTags: after("Person", "Directory"),
+    }),
+    previewMessage: b.mutation<ApiSuccess<MessagePreview>, { audience: Audience; kind: MessageKind }>({ query: (body) => ({ url: "/messages/preview", method: "POST", body }) }),
+    testMessage: b.mutation<ApiSuccess<{ sentTo: string }>, { audience: Audience; kind: MessageKind; subject: string; body: string }>({ query: (body) => ({ url: "/messages/test", method: "POST", body }) }),
+    sendMessage: b.mutation<ApiSuccess<SentMessage>, { audience: Audience; kind: MessageKind; subject: string; body: string; confirmCount: number }>({
+      query: (body) => ({ url: "/messages", method: "POST", body }),
+      invalidatesTags: after("Messages", "Person"),
+    }),
+    messages: b.query<ApiSuccess<SentMessage[]>, void>({ query: () => "/messages", providesTags: ["Messages"] }),
+    allStudies: b.query<ApiSuccess<{ rows: StudyListRow[]; total: number; page: number; pageSize: number }>, Record<string, string>>({
+      query: (params) => ({ url: "/studies/all", params }),
+      providesTags: ["AllStudies"],
+    }),
+    study: b.query<ApiSuccess<StudyDetail>, string>({ query: (id) => `/study/${id}`, providesTags: ["AllStudies"] }),
     people: b.query<ApiSuccess<Person[]>, { q: string; type?: "participant" | "researcher" | "all" }>({ query: (params) => ({ url: "/people", params }), providesTags: ["People"] }),
 
     organisations: b.query<ApiSuccess<{ pending: OrgRow[]; recent: OrgRow[] }>, void>({ query: () => "/organisations", providesTags: ["Organisations"] }),
@@ -141,7 +233,7 @@ export const adminApi = createApi({
     findParticipants: b.query<ApiSuccess<ParticipantRow[]>, string>({ query: (q) => ({ url: "/participants", params: { q } }), providesTags: ["Participants"] }),
     renameParticipant: b.mutation<ApiSuccess<ParticipantRow>, { id: string; firstName: string; lastName: string; reason: string }>({
       query: ({ id, ...body }) => ({ url: `/participants/${id}/name`, method: "POST", body }),
-      invalidatesTags: after("Participants", "Checks"),
+      invalidatesTags: after("Participants", "Checks", "Person", "Directory"),
     }),
 
     cases: b.query<ApiSuccess<CaseRow[]>, void>({ query: () => "/cases", providesTags: ["Cases"] }),
@@ -185,6 +277,8 @@ export const adminApi = createApi({
 
 export const {
   useAskCodeMutation, useVerifyCodeMutation, useMeQuery, useOverviewQuery, useActivityQuery, useMetricsQuery, usePeopleQuery,
+  useDirectoryOptionsQuery, useDirectoryQuery, useLazyExportDirectoryQuery, usePersonQuery, useSetTagsMutation, useAddNoteMutation, useDeleteNoteMutation,
+  usePersonActionMutation, usePreviewMessageMutation, useTestMessageMutation, useSendMessageMutation, useMessagesQuery, useAllStudiesQuery, useStudyQuery,
   useOrganisationsQuery, useDecideOrganisationMutation, useChecksQuery, useDecideCheckMutation, useFindParticipantsQuery, useRenameParticipantMutation,
   useCasesQuery, useAnswerCaseMutation, useReleaseStudyMutation, useStudiesQuery, useDecideStudyMutation, useInvoicesQuery, useInvoicePaidMutation,
   useAppealsQuery, useDecideAppealMutation, usePayoutsQuery, useSettlePayoutMutation, useClientsQuery, useSwitchAiMutation, useSwitchLabMutation,
